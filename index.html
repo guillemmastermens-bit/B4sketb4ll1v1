@@ -105,6 +105,11 @@ body.tactil #pantalla:empty ~ #mut { display: none; }
   .equip, .rellotge { padding: 2px 8px; }
   table { font-size: 13px; } td, th { padding: 1px 12px; }
 }
+.equips .epoca { min-width: 8.5em; background: #38e1ff; }
+.equips span { min-width: 8em; }
+@media (max-height: 760px) { .tria canvas { height: 15vh; } }
+@media (max-height: 520px) { .tria canvas { height: 11vh; } .equips .epoca { min-width: 0; } .equips span { min-width: 6em; } }
+@media (max-height: 520px) { #pantalla:has(.tria) > .ajuda { display: none; } #pantalla:has(.tria) h2 { font-size: 6.5vh; } }
 </style>
 </head>
 <body>
@@ -120,6 +125,10 @@ window.BC = window.BC || {};
 (function () {
   const IDIOMES = ['ca', 'en', 'es'];
   const TEXTOS = {
+ "ALEATORI": ["RANDOM", "ALEATORIO"],
+ "El botó de cada costat canvia entre llegendes i actuals.": ["The button on each side switches between legends and current stars.", "El botón de cada lado cambia entre leyendas y actuales."],
+ "Llegendes o actuals: {0} (J1) i {1} (J2).": ["Legends or current: {0} (P1) and {1} (P2).", "Leyendas o actuales: {0} (J1) y {1} (J2)."],
+
  "TIR / TAP": ["SHOOT / BLOCK", "TIRO / TAPÓN"],
  "FINTA / ROBA": ["FAKE / STEAL", "FINTA / ROBA"],
  "Gira el mòbil per jugar": ["Turn your phone to play", "Gira el móvil para jugar"],
@@ -1071,11 +1080,11 @@ BC.ajustos.joc = {
 
 // Forma de cada jugador, d'uns -2 a 1,6: anivella el joc sense tocar les barres. Positiu ajuda, negatiu frena.
 // Surt de simulacions de tots contra tots; 0 si no hi és.
-BC.ajustos.equilibri = { adebayo: -1.9, amen: -0.18, anunoby: 0.01, barry: 0.28, bird: 0.35, brown: 0.19, brunson: 0.26, butler: -0.01, buzelis: -0.3, castle: -0.01, chamberlain: -0.98, chet: -0.65, christie: 0.27, curry: 0.72, dirk: -0.34, doncic: -0.15, duncan: -0.44, durant: -0.16, english: 0.09, erving: 0.13, ewing: -0.12, flagg: -0.34, fox: -0.11, frazier: 0.04, george: 0.06, giannis: -0.18, ginobili: -0.06, gordon: -0.99, hakeem: -0.71, hardaway: 0.18, harden: -0.08, iverson: 0.28, jordan: 0.12, jwill: 0.05, kareem: -0.22, kessler: -0.4, kidd: 0.33, klay: 0.5, kobe: 0.2, lebron: 0.02, magic: -0.04, maxey: 0.17, melo: 0.23, mourning: -0.11, mullin: 0.71, murray: -0.03, mutombo: -0.47, nash: 0.45, payton: 0.19, pierce: 0.11, pippen: -0.16, podziemski: -2.05, powell: 0.56, reaves: 0.14, reed: 0.3, risacher: 0.14, robinson: -0.63, rodman: -0.09, russell: -0.2, sengun: -0.49, shai: 0.14, shaq: -0.33, tatum: -0.32, towns: -1.95, wemby: -0.62, westbrook: 0.39, white: 0.09, wilson: -0.07, yao: -0.03 };
+BC.ajustos.equilibri = { acuff: 0.11, adavis: -0.09, adebayo: -1.92, allen: -0.99, amare: -0.09, amen: -0.16, anunoby: -0.02, arenas: 0.52, ausar: -0.15, avdija: -1.39, banchero: -0.01, bane: -0.05, barkley: -0.39, barnes: -0.82, barrett: 0.01, barry: 0.24, bdavis: 0.08, bird: 0.47, booker: 0.27, boozer: -1.18, bosh: -0.42, braun: 0.03, brown: 0.22, brunson: 0.17, butler: -0.03, buzelis: -0.31, bwallace: 0.11, bwilliams: 0.05, carter: 0.28, castle: 0.03, chamberlain: -1.13, chandler: -0.3, chet: -0.62, christie: 0.38, coleman: -0.32, coward: -0.02, cpaul: 0.34, cunningham: 0.25, curry: 0.7, cwhite: 0.24, daniels: -0.04, dantley: 0.09, daugherty: -0.09, dbrooks: -0.24, demin: 0.09, dirk: -0.3, djordan: -1.16, doncic: -0.15, drexler: 0.16, dumars: -0.05, duncan: -0.31, durant: -0.13, duren: -0.75, edey: 0.03, edwards: 0.39, english: 0.08, erving: 0.15, ewing: 0.09, flagg: -0.26, fox: 0.11, frazier: 0.11, garland: 0.25, garnett: -0.51, george: 0.04, giannis: -0.13, ginobili: -0.09, gobert: -0.06, gordon: -1.07, griffin: 0.03, hakeem: -0.63, haliburton: 0.31, hardaway: 0.13, harden: -0.03, hayes: -0.19, herro: -0.06, howard: -0.67, ingram: -0.05, isiah: 0.16, iverson: 0.19, jgreen: 0.05, jjj: -0.1, jjohnson: 0.14, jokic: -0.1, joneal: -0.25, jordan: 0.12, jwill: -0.05, kareem: 0.15, kemba: 0.15, kemp: -0.01, kessler: -0.3, kidd: 0.34, kjohnson: 0.25, klay: 0.53, kmalone: -1.16, knueppel: 0.53, kobe: 0.25, kyrie: 0.25, lavine: 0.35, lillard: 0.74, ljohnson: 0.48, love: -1.28, lowry: 0.05, maravich: 0.23, marbury: 0.12, marc: -0.17, markkanen: -0.66, maxey: 0.2, mbrown: -0.04, mcdaniels: -0.35, melo: 0.34, miller: -0.03, mitchell: 0.41, mobley: -0.2, moncrief: 0.16, morant: 0.6, mourning: -0.07, mporter: 0.22, muggsy: 0.13, mullin: 0.74, murphy: 0.15, murray: -0.03, mutombo: -0.25, mwilliams: -0.31, nash: 0.38, nembhard: -0.11, okongwu: -0.2, oscar: 0.16, pau: -0.07, payton: 0.18, peja: 0.37, penny: 0.11, peterson: 0.14, petrovic: 0.42, pettit: -1.17, pierce: 0.11, pippen: -0.14, podziemski: -2, powell: 0.55, price: 0.6, quickley: 0.44, randolph: -1.04, rayallen: 0.41, reaves: 0.22, reed: 0.39, reggie: 0.23, richmond: 0.28, risacher: 0.19, robinson: -0.54, rodman: -0.06, rollins: 0.13, roy: 0.22, russell: -0.13, sabonis: -0.13, sengun: -0.49, shai: 0.1, shaq: -0.05, siakam: -0.29, smits: 0.03, stockton: 0.52, tatum: -0.28, tmac: 0.04, towns: -1.98, unseld: 0.3, wade: -0.02, wagner: -0.35, walton: 0.1, ware: -0.02, webber: 0.1, wemby: -0.51, west: -0.09, westbrook: 0.38, white: 0.05, wilkins: 0.17, wilson: -0.11, yao: 0.16, young: 0.68, zion: 0.28 };
 BC.forma = function (p) { return BC.ajustos.equilibri[p.fitxa.id] || 0; };
 </script>
   <script>
-// Equips i fitxes dels 12 jugadors. Les estadístiques sumen 32 a tots.
+// Els 30 equips i les seves fitxes (3 llegendes i 3 actuals). Les estadístiques sumen 32 a tots.
 window.BC = window.BC || {};
 
 // color i text: samarreta i número. color2 i text2: segona equipació.
@@ -1091,7 +1100,25 @@ BC.equips = {
   mavericks: { nom: 'Mavericks', color: '#00538c', text: '#ffffff', color2: '#b8c4ca', text2: '#00538c' },
   nuggets:   { nom: 'Nuggets',   color: '#0e2240', text: '#fec524', color2: '#fec524', text2: '#0e2240' },
   knicks:    { nom: 'Knicks',    color: '#f58426', text: '#003a70', color2: '#006bb6', text2: '#ffffff' },
-  thunder:   { nom: 'Thunder',   color: '#007ac1', text: '#ffffff', color2: '#ef3b24', text2: '#ffffff' }
+  thunder:   { nom: 'Thunder',   color: '#007ac1', text: '#ffffff', color2: '#ef3b24', text2: '#ffffff' },
+  nets: { nom: 'Nets', color: '#1b1b1f', text: '#ffffff', color2: '#f4f1ea', text2: '#1b1b1f' },
+  raptors: { nom: 'Raptors', color: '#b50d34', text: '#ffffff', color2: '#2b2b30', text2: '#e8c46a' },
+  cavaliers: { nom: 'Cavaliers', color: '#6f263d', text: '#ffb81c', color2: '#041e42', text2: '#ffb81c' },
+  pistons: { nom: 'Pistons', color: '#1d42ba', text: '#ffffff', color2: '#c8102e', text2: '#ffffff' },
+  pacers: { nom: 'Pacers', color: '#002d62', text: '#fdbb30', color2: '#fdbb30', text2: '#002d62' },
+  bucks: { nom: 'Bucks', color: '#00471b', text: '#eee1c6', color2: '#eee1c6', text2: '#00471b' },
+  hawks: { nom: 'Hawks', color: '#e03a3e', text: '#ffffff', color2: '#26282a', text2: '#c1d32f' },
+  hornets: { nom: 'Hornets', color: '#00788c', text: '#ffffff', color2: '#1d1160', text2: '#4fd8e8' },
+  magic: { nom: 'Magic', color: '#0077c0', text: '#ffffff', color2: '#1d1d24', text2: '#c4ced4' },
+  wizards: { nom: 'Wizards', color: '#0c2340', text: '#ffffff', color2: '#e31837', text2: '#ffffff' },
+  wolves: { nom: 'Timberwolves', color: '#236192', text: '#ffffff', color2: '#78be20', text2: '#0c2340' },
+  blazers: { nom: 'Trail Blazers', color: '#e03a3e', text: '#111111', color2: '#1d1d22', text2: '#e03a3e' },
+  jazz: { nom: 'Jazz', color: '#4b2e83', text: '#f9a01b', color2: '#f9a01b', text2: '#2b1650' },
+  suns: { nom: 'Suns', color: '#e56020', text: '#ffffff', color2: '#1d1160', text2: '#e56020' },
+  clippers: { nom: 'Clippers', color: '#c8102e', text: '#ffffff', color2: '#1d428a', text2: '#ffffff' },
+  kings: { nom: 'Kings', color: '#5a2d81', text: '#ffffff', color2: '#c4ced4', text2: '#5a2d81' },
+  pelicans: { nom: 'Pelicans', color: '#0c2340', text: '#c8a86b', color2: '#c8102e', text2: '#ffffff' },
+  grizzlies: { nom: 'Grizzlies', color: '#5d76a9', text: '#ffffff', color2: '#12173f', text2: '#f5b112' }
 };
 
 BC.jugadors = (function () {
@@ -1253,7 +1280,7 @@ BC.jugadors = (function () {
       actuals: [
         ['jokic', 'Nikola Jokić', 'JOKIĆ', 15, [3,7,10,6,6], 'fintaLlarga', 'lent', 'fadeaway', 'Sombor Shuffle', [2.11, E, 'curt', M, ['barbeta']]],
         ['murray', 'Jamal Murray', 'MURRAY', 27, [7,9,7,5,4], 'contraMoneda', 'saltaPoc', 'stepback', 'Fletxa blava', [1.93, B, 'trena', N, ['barba']]],
-        ['gordon', 'Aaron Gordon', 'GORDON', 32, [6,3,8,7,8], 'rebotejador', 'extRapid', 'potencia', 'Míster Nuggets', [2.03, B, 'curt', N, ['barba']]]]
+        ['braun', 'Christian Braun', 'BRAUN', 0, [8,6,7,6,5], 'campObert', 'cap', 'contraatac', 'Run Out', [1.98, E, 'curt', M, []]]]
     },
     knicks: {
       llegendes: [
@@ -1274,6 +1301,186 @@ BC.jugadors = (function () {
         ['shai', 'Shai Gilgeous-Alexander', 'SHAI', 2, [8,6,9,5,4], 'frena', 'cap', 'mamba', 'Pas de vals', [1.98, B, 'trena', N, ['barbeta']]],
         ['jwill', 'Jalen Williams', 'J-DUB', 8, [7,5,7,7,6], 'contraMoneda', 'extRapid', 'canviRitme', 'J-Dub', [1.96, B, 'trena', N, []]],
         ['chet', 'Chet Holmgren', 'CHET', 7, [5,6,6,9,6], 'tapLlarg', 'pressionable', 'tapVolada', 'Agulla', [2.16, E, 'curt', M, []]]]
+    },
+    nets: {
+      llegendes: [
+        ['petrovic', 'Dražen Petrović', 'PETRO', 3, [7,10,7,4,4], 'tirRapid', 'defensaLenta', 'ratxa', 'Mozart', [1.96, E, 'curt', M, []]],
+        ['coleman', 'Derrick Coleman', 'COLEMAN', 44, [5,5,8,7,7], 'rebotejador', 'defensaLenta', 'potencia', 'D.C. Slam', [2.08, B, 'rapat', N, ['barbeta']]],
+        ['bwilliams', 'Buck Williams', 'BUCK', 52, [5,2,8,9,8], 'rebotejador', 'noExterior', 'cuc', 'Glass Cleaner', [2.03, A, 'curt', N, ['ulleres']]]],
+      actuals: [
+        ['murphy', 'Trey Murphy III', 'TREY', 25, [7,9,6,5,5], 'tirRapid', 'saltaPoc', 'ratxa', 'Splash', [2.03, C, 'curt', N, []]],
+        ['mbrown', 'Mikel Brown Jr.', 'MIKEL', 0, [9,8,6,5,4], 'campObert', 'rivalsAlts', 'stepback', 'Deep Step', [1.93, B, 'curt', N, []]],
+        ['demin', 'Egor Demin', 'DEMIN', 8, [7,7,7,5,6], 'frena', 'cap', 'showtime', 'Magic Pass', [2.03, E, 'curt', M, []]]]
+    },
+    raptors: {
+      llegendes: [
+        ['carter', 'Vince Carter', 'VINCE', 15, [8,7,8,3,6], 'suspensio', 'defensaLenta', 'potencia', 'Air Canada', [1.98, B, 'calb', N, ['canell']]],
+        ['bosh', 'Chris Bosh', 'BOSH', 4, [6,6,8,7,5], 'contraMoneda', 'lent', 'fadeaway', 'Left Fade', [2.11, B, 'curt', N, ['barba']]],
+        ['lowry', 'Kyle Lowry', 'LOWRY', 7, [7,8,6,8,3], 'robatoriLlarg', 'rivalsAlts', 'stepback', 'GROAT', [1.83, B, 'curt', N, ['barba']]]],
+      actuals: [
+        ['barnes', 'Scottie Barnes', 'BARNES', 4, [7,4,7,8,6], 'rebotejador', 'malTirador', 'potencia', 'Point Forward', [2.03, B, 'curt', N, []]],
+        ['barrett', 'RJ Barrett', 'RJ', 9, [7,6,8,5,6], 'frena', 'cap', 'canviRitme', 'Lefty Drive', [1.98, B, 'curt', N, ['barba']]],
+        ['quickley', 'Immanuel Quickley', 'IQ', 5, [9,8,6,5,4], 'tirRapid', 'rivalsAlts', 'tripleLlarg', 'Long Range', [1.91, B, 'rapat', N, []]]]
+    },
+    cavaliers: {
+      llegendes: [
+        ['kyrie', 'Kyrie Irving', 'KYRIE', 2, [8,8,8,4,4], 'frena', 'defensaLenta', 'canviRitme', 'Ankle Breaker', [1.88, C, 'curt', N, ['barba']]],
+        ['price', 'Mark Price', 'PRICE', 25, [8,9,6,5,4], 'tirRapid', 'rivalsAlts', 'ratxa', 'Split Screen', [1.83, E, 'curt', M, []]],
+        ['daugherty', 'Brad Daugherty', 'BRAD', 43, [5,3,10,8,6], 'tirAlt', 'noExterior', 'skyhook', 'Baby Hook', [2.13, C, 'curt', N, ['bigoti']]]],
+      actuals: [
+        ['mitchell', 'Donovan Mitchell', 'SPIDA', 45, [8,8,7,5,4], 'campObert', 'rivalsAlts', 'potencia', 'Spida', [1.88, B, 'trena', N, []]],
+        ['mobley', 'Evan Mobley', 'MOBLEY', 4, [6,4,7,9,6], 'tapLlarg', 'pressionable', 'muralla', 'The Unicorn', [2.11, C, 'curt', N, []]],
+        ['allen', 'Jarrett Allen', 'J. ALLEN', 31, [5,1,9,9,8], 'rebotejador', 'noExterior', 'tapVolada', 'Fro Block', [2.06, C, 'afro', N, ['cinta']]]]
+    },
+    pistons: {
+      llegendes: [
+        ['isiah', 'Isiah Thomas', 'ISIAH', 11, [9,7,7,6,3], 'frena', 'rivalsAlts', 'canviRitme', 'Zeke', [1.85, B, 'curt', N, []]],
+        ['dumars', 'Joe Dumars', 'DUMARS', 4, [7,7,6,9,3], 'robatoriLlarg', 'saltaPoc', 'stepback', 'Joe D', [1.91, A, 'curt', N, ['bigoti']]],
+        ['bwallace', 'Ben Wallace', 'BIG BEN', 3, [5,1,6,10,10], 'tapLlarg', 'malTirador', 'muralla', 'Big Ben', [2.06, A, 'afro', N, ['cinta']]]],
+      actuals: [
+        ['cunningham', 'Cade Cunningham', 'CADE', 2, [6,7,8,6,5], 'contraMoneda', 'cap', 'mamba', 'Cade Time', [1.98, C, 'curt', N, []]],
+        ['duren', 'Jalen Duren', 'DUREN', 0, [6,1,9,8,8], 'rebotejador', 'noExterior', 'potencia', 'Rim Rocker', [2.08, A, 'trena', N, []]],
+        ['ausar', 'Ausar Thompson', 'AUSAR', 9, [9,2,7,9,5], 'robatoriLlarg', 'malTirador', 'contraatac', 'Fast Break', [2.01, B, 'trena', N, []]]]
+    },
+    pacers: {
+      llegendes: [
+        ['reggie', 'Reggie Miller', 'REGGIE', 31, [6,10,6,5,5], 'tirRapid', 'saltaPoc', 'tripleLlarg', 'Miller Time', [2.01, B, 'rapat', N, []]],
+        ['joneal', 'Jermaine O\'Neal', 'J. O\'NEAL', 7, [4,3,9,9,7], 'tapLlarg', 'lent', 'fadeaway', 'Block Party', [2.11, B, 'rapat', N, ['cinta']]],
+        ['smits', 'Rik Smits', 'SMITS', 45, [4,6,9,7,6], 'tirAlt', 'lent', 'skyhook', 'Dunking Dutchman', [2.24, E, 'curt', R, []]]],
+      actuals: [
+        ['haliburton', 'Tyrese Haliburton', 'HALI', 0, [8,9,6,5,4], 'tirRapid', 'defensaLenta', 'showtime', 'No Look', [1.96, C, 'curt', N, []]],
+        ['siakam', 'Pascal Siakam', 'SIAKAM', 43, [7,6,8,6,5], 'campObert', 'cap', 'canviRitme', 'Spin Move', [2.03, A, 'curt', N, ['barbeta']]],
+        ['nembhard', 'Andrew Nembhard', 'DREW', 2, [7,7,6,8,4], 'frena', 'saltaPoc', 'stepback', 'Clutch Step', [1.93, C, 'curt', N, []]]]
+    },
+    bucks: {
+      llegendes: [
+        ['oscar', 'Oscar Robertson', 'BIG O', 1, [7,6,9,6,4], 'postFinta', 'saltaPoc', 'fadeaway', 'Triple Double', [1.96, B, 'curt', N, []]],
+        ['moncrief', 'Sidney Moncrief', 'SQUID', 4, [7,5,7,9,4], 'robatoriLlarg', 'cap', 'contraatac', 'The Squid', [1.93, A, 'curt', N, ['bigoti']]],
+        ['rayallen', 'Ray Allen', 'RAY', 34, [6,10,7,5,4], 'tirRapid', 'cap', 'ratxa', 'Jesus Shuttlesworth', [1.96, B, 'calb', N, []]]],
+      actuals: [
+        ['herro', 'Tyler Herro', 'HERRO', 14, [7,9,7,4,5], 'contraMoneda', 'defensaLenta', 'stepback', 'Boy Wonder', [1.96, E, 'curt', M, []]],
+        ['rollins', 'Ryan Rollins', 'ROLLINS', 13, [9,7,6,7,3], 'robatoriLlarg', 'rivalsAlts', 'contraatac', 'Quick Hands', [1.91, B, 'curt', N, []]],
+        ['ware', 'Kel\'el Ware', 'WARE', 31, [4,5,8,8,7], 'tapLlarg', 'reaccioLenta', 'muralla', 'Sky Wall', [2.13, B, 'curt', N, []]]]
+    },
+    hawks: {
+      llegendes: [
+        ['wilkins', 'Dominique Wilkins', 'NIQUE', 21, [8,6,9,4,5], 'suspensio', 'defensaLenta', 'potencia', 'Human Highlight', [2.03, B, 'curt', N, ['bigoti']]],
+        ['pettit', 'Bob Pettit', 'PETTIT', 9, [5,5,9,6,7], 'rebotejador', 'lent', 'fadeaway', 'Old School', [2.06, E, 'curt', M, []]],
+        ['maravich', 'Pete Maravich', 'PISTOL', 44, [8,9,8,3,4], 'tirRapid', 'defensaLenta', 'showtime', 'Pistol Pete', [1.96, E, 'llarg', M, []]]],
+      actuals: [
+        ['jjohnson', 'Jalen Johnson', 'JJ', 1, [8,4,8,6,6], 'campObert', 'malTirador', 'potencia', 'Point Power', [2.03, B, 'curt', N, []]],
+        ['daniels', 'Dyson Daniels', 'DYSON', 5, [7,4,5,10,6], 'robatoriLlarg', 'malTirador', 'contraatac', 'Great Barrier Thief', [2.03, C, 'curt', N, []]],
+        ['okongwu', 'Onyeka Okongwu', 'OKONGWU', 17, [6,4,8,8,6], 'tapDarrere', 'lent', 'tapVolada', 'Big O Block', [2.08, A, 'curt', N, []]]]
+    },
+    hornets: {
+      llegendes: [
+        ['muggsy', 'Muggsy Bogues', 'MUGGSY', 1, [10,6,7,7,2], 'robatoriLlarg', 'rivalsAlts', 'canviRitme', 'Lightning Bug', [1.60, B, 'rapat', N, []]],
+        ['ljohnson', 'Larry Johnson', 'L.J.', 2, [6,4,9,6,7], 'suspensio', 'noExterior', 'potencia', 'Grandmama', [1.98, A, 'rapat', N, ['barbeta']]],
+        ['kemba', 'Kemba Walker', 'KEMBA', 15, [9,8,7,4,4], 'frena', 'rivalsAlts', 'stepback', 'Cardiac Kemba', [1.83, B, 'trena', N, []]]],
+      actuals: [
+        ['miller', 'Brandon Miller', 'B. MILLER', 24, [7,8,7,5,5], 'contraMoneda', 'cap', 'mamba', 'Smooth Three', [2.06, B, 'curt', N, []]],
+        ['knueppel', 'Kon Knueppel', 'KON', 7, [6,10,6,5,5], 'tirRapid', 'saltaPoc', 'ratxa', 'Sniper', [1.98, E, 'curt', M, []]],
+        ['cwhite', 'Coby White', 'COBY', 3, [9,8,6,5,4], 'campObert', 'defensaLenta', 'tripleLlarg', 'Coby Bomb', [1.96, B, 'afro', N, ['cinta']]]]
+    },
+    magic: {
+      llegendes: [
+        ['tmac', 'Tracy McGrady', 'T-MAC', 1, [7,8,8,5,4], 'contraMoneda', 'ratxaDolenta', 'mamba', '13 in 33', [2.03, B, 'trena', N, ['cinta']]],
+        ['penny', 'Penny Hardaway', 'PENNY', 1, [8,6,8,6,4], 'frena', 'cap', 'showtime', 'Lil Penny', [2.01, B, 'curt', N, []]],
+        ['howard', 'Dwight Howard', 'DWIGHT', 12, [6,1,8,9,8], 'rebotejador', 'malTirador', 'muralla', 'Superman', [2.11, A, 'rapat', N, ['barbeta']]]],
+      actuals: [
+        ['banchero', 'Paolo Banchero', 'PAOLO', 5, [6,6,9,6,5], 'contraMoneda', 'cap', 'potencia', 'Bully Ball', [2.08, C, 'curt', N, ['barba']]],
+        ['wagner', 'Franz Wagner', 'FRANZ', 22, [7,7,8,6,4], 'frena', 'saltaPoc', 'canviRitme', 'Euro Franz', [2.08, E, 'curt', R, []]],
+        ['bane', 'Desmond Bane', 'BANE', 3, [6,9,7,6,4], 'tirRapid', 'defensaLenta', 'stepback', 'Big Bane', [1.96, B, 'curt', N, ['barba']]]]
+    },
+    wizards: {
+      llegendes: [
+        ['unseld', 'Wes Unseld', 'UNSELD', 41, [4,3,8,9,8], 'rebotejador', 'lent', 'cuc', 'Outlet Wall', [2.01, A, 'afro', N, ['barba']]],
+        ['hayes', 'Elvin Hayes', 'BIG E', 11, [5,3,9,8,7], 'tirAlt', 'noExterior', 'fadeaway', 'Turnaround E', [2.06, A, 'curt', N, ['barbeta']]],
+        ['arenas', 'Gilbert Arenas', 'AGENT 0', 0, [9,9,7,3,4], 'tirRapid', 'defensaLenta', 'tripleLlarg', 'Hibachi', [1.91, B, 'rapat', N, []]]],
+      actuals: [
+        ['dybantsa', 'AJ Dybantsa', 'AJ', 3, [8,6,8,4,6], 'suspensio', 'ratxaDolenta', 'potencia', 'Rookie Flight', [2.06, B, 'trena', N, []]],
+        ['young', 'Trae Young', 'TRAE', 11, [9,10,6,3,4], 'tirRapid', 'rivalsAlts', 'tripleLlarg', 'Ice Trae', [1.85, C, 'llarg', N, ['barba']]],
+        ['adavis', 'Anthony Davis', 'AD', 23, [6,4,8,9,5], 'tapLlarg', 'pressionable', 'muralla', 'The Brow', [2.08, B, 'curt', N, ['barba']]]]
+    },
+    wolves: {
+      llegendes: [
+        ['garnett', 'Kevin Garnett', 'KG', 21, [6,5,8,9,4], 'tirAlt', 'cap', 'fadeaway', 'The Big Ticket', [2.11, A, 'rapat', N, ['barbeta']]],
+        ['marbury', 'Stephon Marbury', 'MARBURY', 3, [9,8,7,4,4], 'campObert', 'defensaLenta', 'canviRitme', 'Starbury', [1.88, B, 'rapat', N, []]],
+        ['love', 'Kevin Love', 'K. LOVE', 42, [3,8,8,6,7], 'rebotejador', 'defensaLenta', 'stepback', 'Outlet Love', [2.03, E, 'curt', M, ['barba']]]],
+      actuals: [
+        ['edwards', 'Anthony Edwards', 'ANT', 5, [8,7,8,5,4], 'campObert', 'cap', 'potencia', 'Ant-Man', [1.93, B, 'trena', N, ['cinta']]],
+        ['gobert', 'Rudy Gobert', 'GOBERT', 27, [3,1,9,10,9], 'tapLlarg', 'noExterior', 'muralla', 'Stifle Tower', [2.16, C, 'curt', N, ['barba']]],
+        ['mcdaniels', 'Jaden McDaniels', 'JADEN', 3, [7,6,6,9,4], 'tapDarrere', 'pressionable', 'tapVolada', 'Long Arms', [2.06, B, 'trena', N, []]]]
+    },
+    blazers: {
+      llegendes: [
+        ['drexler', 'Clyde Drexler', 'CLYDE', 22, [8,6,8,6,4], 'suspensio', 'cap', 'potencia', 'The Glide', [2.01, A, 'curt', N, ['bigoti']]],
+        ['walton', 'Bill Walton', 'WALTON', 32, [4,3,9,9,7], 'tapLlarg', 'lent', 'skyhook', 'Big Red', [2.11, E, 'llarg', V, ['cinta']]],
+        ['roy', 'Brandon Roy', 'ROY', 7, [7,7,8,5,5], 'contraMoneda', 'ratxaDolenta', 'mamba', 'The Natural', [1.98, B, 'trena', N, []]]],
+      actuals: [
+        ['morant', 'Ja Morant', 'JA', 12, [10,5,8,4,5], 'campObert', 'malTirador', 'potencia', 'Ja Takeoff', [1.88, B, 'trena', N, []]],
+        ['avdija', 'Deni Avdija', 'DENI', 8, [7,6,8,6,5], 'rebotejador', 'cap', 'canviRitme', 'Deni Drive', [2.03, D, 'llarg', M, ['cinta']]],
+        ['lillard', 'Damian Lillard', 'DAME', 0, [7,10,7,4,4], 'tirRapid', 'defensaLenta', 'tripleLlarg', 'Dame Time', [1.88, B, 'curt', N, ['barba']]]]
+    },
+    jazz: {
+      llegendes: [
+        ['kmalone', 'Karl Malone', 'MAILMAN', 32, [6,4,10,7,5], 'rebotejador', 'noExterior', 'fadeaway', 'The Mailman', [2.06, A, 'rapat', N, ['barbeta']]],
+        ['stockton', 'John Stockton', 'STOCKTON', 12, [8,8,5,9,2], 'robatoriLlarg', 'rivalsAlts', 'showtime', 'Pick and Roll', [1.85, E, 'curt', M, []]],
+        ['dantley', 'Adrian Dantley', 'DANTLEY', 4, [6,6,10,5,5], 'postFinta', 'defensaLenta', 'canviRitme', 'Pump Fake', [1.96, B, 'curt', N, ['bigoti']]]],
+      actuals: [
+        ['markkanen', 'Lauri Markkanen', 'LAURI', 23, [6,9,7,5,5], 'contraMoneda', 'defensaLenta', 'stepback', 'The Finnisher', [2.13, E, 'curt', R, []]],
+        ['peterson', 'Darryn Peterson', 'DP', 22, [8,8,7,5,4], 'suspensio', 'cap', 'mamba', 'Rookie Iso', [1.98, B, 'curt', N, []]],
+        ['jjj', 'Jaren Jackson Jr.', 'JJJ', 20, [6,6,6,10,4], 'tapLlarg', 'reaccioLenta', 'muralla', 'Block Panther', [2.08, B, 'trena', N, []]]]
+    },
+    suns: {
+      llegendes: [
+        ['barkley', 'Charles Barkley', 'BARKLEY', 34, [6,4,9,6,7], 'rebotejador', 'defensaLenta', 'potencia', 'Round Mound', [1.98, A, 'rapat', N, []]],
+        ['kjohnson', 'Kevin Johnson', 'KJ', 7, [9,6,7,5,5], 'campObert', 'rivalsAlts', 'contraatac', 'KJ Burst', [1.85, B, 'rapat', N, []]],
+        ['amare', 'Amar\'e Stoudemire', 'AMAR\'E', 1, [7,3,10,5,7], 'suspensio', 'noExterior', 'potencia', 'STAT', [2.08, B, 'trena', N, ['ulleres']]]],
+      actuals: [
+        ['booker', 'Devin Booker', 'BOOK', 1, [6,9,8,5,4], 'contraMoneda', 'cap', 'mamba', 'Book It', [1.98, C, 'curt', N, []]],
+        ['dbrooks', 'Dillon Brooks', 'BROOKS', 3, [6,7,6,9,4], 'robatoriLlarg', 'pressionable', 'stepback', 'The Villain', [1.98, B, 'curt', N, ['barba']]],
+        ['mwilliams', 'Mark Williams', 'MARK W.', 15, [4,2,9,9,8], 'tapLlarg', 'noExterior', 'tapVolada', 'Long Reach', [2.16, A, 'curt', N, []]]]
+    },
+    clippers: {
+      llegendes: [
+        ['cpaul', 'Chris Paul', 'CP3', 3, [8,8,6,8,2], 'frena', 'rivalsAlts', 'showtime', 'Point God', [1.83, B, 'rapat', N, ['barba']]],
+        ['griffin', 'Blake Griffin', 'BLAKE', 32, [7,4,9,4,8], 'suspensio', 'defensaLenta', 'potencia', 'Lob City', [2.08, D, 'rapat', R, []]],
+        ['djordan', 'DeAndre Jordan', 'DJ', 6, [5,1,7,9,10], 'rebotejador', 'malTirador', 'tapVolada', 'DJ Block', [2.11, A, 'curt', N, ['barba']]]],
+      actuals: [
+        ['garland', 'Darius Garland', 'GARLAND', 10, [9,9,6,4,4], 'tirRapid', 'rivalsAlts', 'canviRitme', 'DG Shake', [1.85, B, 'curt', N, []]],
+        ['ingram', 'Brandon Ingram', 'BI', 14, [6,7,9,5,5], 'contraMoneda', 'pressionable', 'fadeaway', 'Slim Reaper', [2.03, B, 'curt', N, ['barbeta']]],
+        ['gordon', 'Aaron Gordon', 'GORDON', 32, [6,3,8,7,8], 'rebotejador', 'extRapid', 'potencia', 'Míster Nuggets', [2.03, B, 'curt', N, ['barba']]]]
+    },
+    kings: {
+      llegendes: [
+        ['webber', 'Chris Webber', 'C-WEBB', 4, [6,5,8,7,6], 'postFinta', 'cap', 'skyhook', 'Time Out', [2.06, A, 'rapat', N, ['barbeta']]],
+        ['peja', 'Peja Stojaković', 'PEJA', 16, [5,10,7,5,5], 'tirRapid', 'lent', 'ratxa', 'Sharpshooter', [2.08, E, 'curt', M, []]],
+        ['richmond', 'Mitch Richmond', 'ROCK', 2, [7,8,8,5,4], 'contraMoneda', 'saltaPoc', 'mamba', 'The Rock', [1.96, A, 'rapat', N, ['bigoti']]]],
+      actuals: [
+        ['sabonis', 'Domantas Sabonis', 'DOMAS', 11, [4,5,10,6,7], 'rebotejador', 'saltaPoc', 'skyhook', 'Lithuanian Hook', [2.11, E, 'curt', M, ['barba']]],
+        ['lavine', 'Zach LaVine', 'LAVINE', 8, [8,8,7,3,6], 'suspensio', 'defensaLenta', 'potencia', 'Flight 8', [1.96, C, 'curt', N, []]],
+        ['acuff', 'Darius Acuff Jr.', 'ACUFF', 5, [9,7,8,4,4], 'frena', 'rivalsAlts', 'stepback', 'Young Iso', [1.88, B, 'curt', N, []]]]
+    },
+    pelicans: {
+      llegendes: [
+        ['west', 'David West', 'D. WEST', 30, [5,6,9,7,5], 'contraMoneda', 'lent', 'fadeaway', 'Pick and Pop', [2.06, A, 'curt', N, ['barba']]],
+        ['bdavis', 'Baron Davis', 'B-DIDDY', 1, [8,7,7,6,4], 'campObert', 'ratxaDolenta', 'canviRitme', 'Boom Dizzle', [1.91, B, 'rapat', N, ['barba']]],
+        ['chandler', 'Tyson Chandler', 'CHANDLER', 6, [5,1,7,10,9], 'tapDarrere', 'malTirador', 'muralla', 'Paint Guard', [2.16, B, 'rapat', N, []]]],
+      actuals: [
+        ['zion', 'Zion Williamson', 'ZION', 1, [7,2,10,5,8], 'suspensio', 'noExterior', 'potencia', 'Zanos', [1.98, B, 'trena', N, ['barba']]],
+        ['jgreen', 'Jalen Green', 'J. GREEN', 4, [9,8,6,4,5], 'tirRapid', 'ratxaDolenta', 'stepback', 'Unicorn Step', [1.93, B, 'trena', N, []]],
+        ['mporter', 'Michael Porter Jr.', 'MPJ', 17, [5,9,7,5,6], 'tirRapid', 'defensaLenta', 'ratxa', 'High Release', [2.08, C, 'curt', M, []]]]
+    },
+    grizzlies: {
+      llegendes: [
+        ['pau', 'Pau Gasol', 'PAU', 16, [5,6,9,7,5], 'fintaLlarga', 'cap', 'skyhook', 'El Mago', [2.13, D, 'llarg', M, ['barba']]],
+        ['marc', 'Marc Gasol', 'MARC', 33, [3,6,9,9,5], 'fintaLlarga', 'lent', 'fadeaway', 'Big Spain', [2.11, D, 'curt', N, ['barba']]],
+        ['randolph', 'Zach Randolph', 'Z-BO', 50, [4,4,10,7,7], 'rebotejador', 'lent', 'canviRitme', 'Grit and Grind', [2.06, A, 'curt', N, ['cinta']]]],
+      actuals: [
+        ['edey', 'Zach Edey', 'EDEY', 14, [3,2,10,9,8], 'tirAlt', 'lent', 'skyhook', 'Tower Hook', [2.24, E, 'curt', N, []]],
+        ['coward', 'Cedric Coward', 'COWARD', 23, [8,7,6,6,5], 'tirRapid', 'cap', 'contraatac', 'Fearless', [1.98, C, 'trena', N, []]],
+        ['boozer', 'Cameron Boozer', 'BOOZER', 12, [5,6,9,6,6], 'rebotejador', 'saltaPoc', 'fadeaway', 'Booz Turn', [2.06, C, 'curt', N, []]]]
     }
   };
 
@@ -3115,8 +3322,9 @@ BC.persones = (function () {
   // Es dibuixa amb els peus a (0,0); 100 unitats = 1 metre. Torna on és la mà de la pilota.
   function figura(ctx, p, temps, segona, amb, bot) {
     const a = p.fitxa.aspecte, eq = BC.equips[p.fitxa.equip];
-    const samarreta = segona ? eq.color2 : eq.color;
-    const vora = segona ? eq.text2 : eq.text;
+    const blanc = segona === 'blanc';
+    const samarreta = blanc ? '#f4f1ea' : segona ? eq.color2 : eq.color;
+    const vora = blanc ? '#1d1230' : segona ? eq.text2 : eq.text;
     const H = talla(a.alcada), W = 1 + (H - 1) * 0.4;
     const P = postura(p, temps, amb, bot);
     const salta = p.estat === 'celebrant' ? -Math.abs(Math.sin(temps * 7)) * 30 : 0;
@@ -3187,7 +3395,7 @@ BC.persones = (function () {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = vora;
     ctx.font = '900 10px Impact, "Arial Black", sans-serif';
-    ctx.fillText(eq.nom.toUpperCase(), 0, -6);
+    ctx.fillText(eq.nom.toUpperCase(), 0, -6, 32);
     ctx.font = '900 22px Impact, "Arial Black", sans-serif';
     ctx.fillText(p.fitxa.numero, 0, 10);
     ctx.restore();
@@ -3703,11 +3911,12 @@ BC.pantalles = (function () {
       if (m.t === 'mou') mou(1, m.d);
       else if (m.t === 'ok') confirma(1);
       else if (m.t === 'no') desfes(1);
+      else if (m.t === 'epoca') epoca(1);
       else if (m.t === 'tria') { if (!llestos[1]) { tria[1].n = m.n; confirma(1); } }
     } else {
       if (m.t === 'tria') {
         mode = m.mode; tria = m.tria;
-        if (actual !== 'tria') obreTria();
+        if (actual !== 'tria') { sortir(); obreTria(); }
         llestos = m.llestos; pinta(0); pinta(1);
       } else if (m.t === 'comenca') {
         elegits = m.ids.map(BC.fitxa);
@@ -3720,24 +3929,53 @@ BC.pantalles = (function () {
   function desfes(j) { llestos[j] = false; pinta(0); pinta(1); if (enLinia()) enviaTria(); }
 
   function modes() {
-    posa('mode', '<h2>' + t('TRIEU EL MODE') + '</h2><div class="fila">' + boto('llegendes', t('LLEGENDES')) + boto('actuals', t('ACTUALS')) +
+    posa('mode', '<h2>' + t('TRIEU EL MODE') + '</h2><div class="fila">' + boto('llegendes', t('LLEGENDES')) + boto('actuals', t('ACTUALS')) + boto('aleatori', t('ALEATORI')) +
       '</div>' + boto('jugar', t('ENRERE')) + '<p class="ajuda">' + t("Llegendes: els mites de cada equip. Actuals: les estrelles d'ara.") + '</p>', true);
   }
 
   // ---------- Tria de jugador ----------
 
   const EQUIPS = Object.keys(BC.equips);
-  const plantilla = function (e) { return BC.jugadors.filter(function (f) { return f.mode === mode && f.equip === EQUIPS[e]; }); };
-  const fitxaDe = function (j) { return plantilla(tria[j].e)[tria[j].n]; };
+  const plantilla = function (e, m) { return BC.jugadors.filter(function (f) { return f.mode === m && f.equip === EQUIPS[e]; }); };
+  const fitxaDe = function (j) { return plantilla(tria[j].e, tria[j].m)[tria[j].n]; };
+  const tots2 = function () {
+    tria = tria || [{ e: 0, n: 0, m: mode }, { e: 1, n: 0, m: mode }];
+  };
+
+  // Llegendes o actuals, per a cada costat: així es poden barrejar èpoques.
+  function epoca(j) {
+    if (llestos[j]) return;
+    tria[j].m = tria[j].m === 'llegendes' ? 'actuals' : 'llegendes';
+    pinta(0); pinta(1);
+    if (enLinia()) enviaTria();
+  }
+
+  // Dos jugadors diferents a l'atzar, de qualsevol equip i època.
+  function aleatori() {
+    const L = BC.jugadors;
+    const a = L[Math.floor(Math.random() * L.length)];
+    let b = a;
+    while (b === a) b = L[Math.floor(Math.random() * L.length)];
+    tots2();
+    llestos = [false, false];
+    [a, b].forEach(function (f, j) {
+      const e = EQUIPS.indexOf(f.equip);
+      tria[j] = { e: e, m: f.mode, n: plantilla(e, f.mode).indexOf(f) };
+    });
+    if (actual !== 'tria') { obreTria(); return; }
+    pinta(0); pinta(1);
+    if (enLinia()) enviaTria();
+  }
 
   function obreTria() {
-    tria = tria || [{ e: 0, n: 0 }, { e: 1, n: 0 }];
+    tots2();
     llestos = [false, false];
     if (enLinia()) mode = mode || 'llegendes';
     posa('tria', '<h2>' + t('TRIEU EQUIP I JUGADOR') + '</h2><div class="fila">' + [0, 1].map(function (j) {
       return '<div class="caixa tria" id="tria' + j + '"><h3 class="j' + (j + 1) + '">' + (j && contraIA() ? t('RIVAL (IA)') : t('JUGADOR') + ' ' + (j + 1) + (enLinia() && j === jo ? t(' (TU)') : '')) + '</h3>' +
         '<div class="equips"><button type="button" data-a="equip" data-j="' + j + '" data-d="-1">◀</button><span class="gran"></span>' +
-        '<button type="button" data-a="equip" data-j="' + j + '" data-d="1">▶</button></div>' +
+        '<button type="button" data-a="equip" data-j="' + j + '" data-d="1">▶</button>' +
+        '<button type="button" class="epoca" data-a="epoca" data-j="' + j + '"></button></div>' +
         '<div class="graella">' + [0, 1, 2].map(function (n) {
           return '<button type="button" data-a="tria" data-j="' + j + '" data-n="' + n + '"></button>';
         }).join('') + '</div><canvas width="220" height="220"></canvas><div class="dades"></div></div>';
@@ -3747,7 +3985,10 @@ BC.pantalles = (function () {
           ? t("Amunt / avall canvia d'equip, esquerra / dreta de jugador. Confirma amb {0} i després tria el rival igual.", tecla(0, 'tir'))
           : t("Amunt / avall canvia d'equip, esquerra / dreta de jugador. Confirmeu amb {0} (J1) i {1} (J2). Desfeu amb {2} / {3}.",
               tecla(0, 'tir'), tecla(1, 'tir'), tecla(0, 'finta'), tecla(1, 'finta'))) + '</p>' +
-      boto(enLinia() ? 'online' : 'mode', t('ENRERE')), true);
+      '<p class="ajuda">' + (BC.tactil.actiu ? t('El botó de cada costat canvia entre llegendes i actuals.')
+        : t('Llegendes o actuals: {0} (J1) i {1} (J2).', tecla(0, 'sup'), tecla(1, 'sup'))) + '</p>' +
+      '<div class="fila">' + (enLinia() && jo === 1 ? '' : boto('aleatori', t('ALEATORI'))) + (enLinia() ? '' : boto('jatots', t('COMENÇA'))) +
+      boto(enLinia() ? 'online' : 'mode', t('ENRERE')) + '</div>', true);
     pinta(0); pinta(1);
     if (enLinia() && jo === 0) enviaTria();
   }
@@ -3766,7 +4007,8 @@ BC.pantalles = (function () {
     nom.textContent = eq.nom.toUpperCase();
     nom.style.background = eq.color;
     nom.style.color = eq.text;
-    const llista = plantilla(tria[j].e);
+    const llista = plantilla(tria[j].e, tria[j].m);
+    caixa.querySelector('.epoca').textContent = '⇄ ' + t(tria[j].m === 'llegendes' ? 'LLEGENDES' : 'ACTUALS');
     caixa.querySelectorAll('.graella button').forEach(function (b, n) {
       b.textContent = llista[n].curt;
       b.style.borderColor = eq.color;
@@ -3857,7 +4099,9 @@ BC.pantalles = (function () {
     if (enLinia() && jo === 1) {           // el convidat només demana
       if (a === 'tria') { BC.xarxa.envia(+d.j !== 1 ? {} : llestos[1] ? { t: 'no' } : { t: 'tria', n: +d.n }); return; }
       if (a === 'equip') { if (+d.j === 1) BC.xarxa.envia({ t: 'mou', d: 3 * d.d }); return; }
-    } else if (enLinia() && (a === 'tria' || a === 'equip') && +d.j !== 0) return;
+      if (a === 'epoca') { if (+d.j === 1) BC.xarxa.envia({ t: 'epoca' }); return; }
+      if (a === 'aleatori' || a === 'jatots') return;
+    } else if (enLinia() && (a === 'tria' || a === 'equip' || a === 'epoca') && +d.j !== 0) return;
     if (a === 'idioma') { BC.idioma(d.l); portada(); }
     else if (a === 'online') online();
     else if (a === 'genera') genera();
@@ -3867,7 +4111,14 @@ BC.pantalles = (function () {
     else if (a === 'portada') portada();
     else if (a === 'jugar') { if (enLinia()) { BC.xarxa.tanca(); rival = 'huma'; } comJugar(); }
     else if (a === 'huma' || a === 'facil' || a === 'normal' || a === 'dificil' || a === 'entrena') { rival = a; modes(); }
-    else if (a === 'llegendes' || a === 'actuals') { mode = a; obreTria(); }
+    else if (a === 'llegendes' || a === 'actuals') {
+      mode = a;
+      if (tria) tria.forEach(function (x) { x.m = a; });
+      obreTria();
+    }
+    else if (a === 'aleatori') { mode = mode || 'llegendes'; aleatori(); }
+    else if (a === 'jatots') { confirma(0); if (actual === 'tria') confirma(1); }
+    else if (a === 'epoca') epoca(+d.j);
     else if (a === 'tria') {
       const j = +d.j;
       if (llestos[j]) desfes(j); else { tria[j].n = +d.n; confirma(j); }
@@ -3909,6 +4160,7 @@ BC.pantalles = (function () {
       if (d) { if (jo) BC.xarxa.envia({ t: 'mou', d: d }); else mou(0, d); }
       else if (es('tir')) { if (jo) BC.xarxa.envia({ t: 'ok' }); else confirma(0); }
       else if (es('finta')) { if (jo) BC.xarxa.envia({ t: 'no' }); else desfes(0); }
+      else if (es('sup')) { if (jo) BC.xarxa.envia({ t: 'epoca' }); else epoca(0); }
       else if (codi === 'Escape') online();
     } else if (actual === 'tria') {
       const acabatDeTriar = !llestos[0];
@@ -3919,6 +4171,7 @@ BC.pantalles = (function () {
         else if (codi === m[j].avall) mou(j, 3);
         else if (codi === m[j].tir) confirma(j);
         else if (codi === m[j].finta) { llestos[j] = false; pinta(0); pinta(1); }
+        else if (codi === m[j].sup) epoca(j);
         if (actual !== 'tria') break;
       }
       // Contra la IA, el jugador 1 també tria el rival
@@ -3928,6 +4181,7 @@ BC.pantalles = (function () {
         else if (codi === m[0].amunt) mou(1, -3);
         else if (codi === m[0].avall) mou(1, 3);
         else if (codi === m[0].tir && !acabatDeTriar) confirma(1);
+        else if (codi === m[0].sup) epoca(1);
       }
       if (codi === 'Escape') modes();
     } else if (actual === 'controls') {
@@ -4071,12 +4325,17 @@ window.BC = window.BC || {};
       const rgb = function (p) { const n = parseInt(BC.equips[p.fitxa.equip].color.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
       const c0 = rgb(M.jug[0]), c1 = rgb(M.jug[1]);
       const mateix = Math.hypot(c0[0] - c1[0], c0[1] - c1[1], c0[2] - c1[2]) < 90;
+      let altra = false;                                // samarreta del jugador 2
+      if (mateix) {
+        const n = parseInt(BC.equips[M.jug[1].fitxa.equip].color2.slice(1), 16);
+        altra = Math.hypot(c0[0] - (n >> 16), c0[1] - ((n >> 8) & 255), c0[2] - (n & 255)) < 90 ? 'blanc' : true;
+      }
       const b = M.pilota, mans = [], enMans = b.estat === 'mans';
       const bot = Math.max(0, Math.min(1, (b.z - BC.fisica.R) / 0.85));
       M.jug.forEach(function (p) {
         const amb = enMans && b.amo === p.i;
         coses.push({ y: p.y, f: function () {
-          mans[p.i] = BC.persones.jugador(ctx, p, temps, mateix && p.i === 1, amb, bot, enMans && b.amo !== p.i);
+          mans[p.i] = BC.persones.jugador(ctx, p, temps, p.i === 1 && altra, amb, bot, enMans && b.amo !== p.i);
         } });
       });
       coses.push({ y: enMans ? M.jug[b.amo].y + 0.001 : b.y + 0.02, f: function () {
