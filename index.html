@@ -32,7 +32,7 @@ button:hover, button:focus-visible, button.triat { background: #ff3d81; color: #
 .graella button { font-size: min(2.2vh, 16px); padding: .35em .2em; background: #fff6df; box-shadow: none; }
 .graella button.triat { background: #ff3d81; }
 .graella button.agafat { opacity: .3; }
-.tria canvas { height: min(20vh, 220px); }
+.tria canvas { height: min(24vh, 220px); image-rendering: pixelated; }
 .equips { display: flex; gap: 8px; align-items: center; justify-content: center; }
 .equips span { min-width: 9em; text-align: center; border: 3px solid #1d1230; border-radius: 8px; padding: .1em .4em; font-size: min(2.8vh, 22px); }
 .equips button { font-size: min(2.2vh, 16px); padding: .1em .6em; }
@@ -107,8 +107,8 @@ body.tactil #pantalla:empty ~ #mut { display: none; }
 }
 .equips .epoca { min-width: 8.5em; background: #38e1ff; }
 .equips span { min-width: 8em; }
-@media (max-height: 760px) { .tria canvas { height: 15vh; } }
-@media (max-height: 520px) { .tria canvas { height: 11vh; } .equips .epoca { min-width: 0; } .equips span { min-width: 6em; } }
+@media (max-height: 760px) { .tria canvas { height: 19vh; } }
+@media (max-height: 520px) { .tria canvas { height: 15vh; } .equips .epoca { min-width: 0; } .equips span { min-width: 6em; } }
 @media (max-height: 520px) { #pantalla:has(.tria) > .ajuda { display: none; } #pantalla:has(.tria) h2 { font-size: 6.5vh; } }
 </style>
 </head>
@@ -3185,7 +3185,7 @@ BC.pista = (function () {
 })();
 </script>
   <script>
-// Jugadors i pilota: dibuix pla amb contorn gruixut.
+// Jugadors i pilota en pixel art.
 window.BC = window.BC || {};
 
 BC.persones = (function () {
@@ -3202,69 +3202,96 @@ BC.persones = (function () {
       ctx.lineWidth = e[0]; ctx.strokeStyle = e[1]; ctx.stroke();
     });
   }
-  function pinta(ctx, color) {
-    ctx.fillStyle = color; ctx.fill();
-    ctx.lineWidth = 2.8; ctx.strokeStyle = TINTA; ctx.stroke();
-  }
-  function cercle(ctx, x, y, r, color) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); pinta(ctx, color); }
-  function poli(ctx, punts, color) {
-    ctx.beginPath();
-    punts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-    ctx.closePath(); pinta(ctx, color);
-  }
+  // ---------- Sprites en pixel art ----------
+  const PX = 5;                                   // unitats del dibuix per cada píxel
+  const AMPLE = 96, ALT = 100, OX = 48, OY = 90;  // llenç de cada jugador i on té els peus
 
-  // Cap centrat a (0,0), radi 17, mirant cap a la dreta.
-  function cara(ctx, a) {
-    const c = a.colorCabells, est = a.cabells, acc = a.accessoris;
-    if (est === 'llarg') { ctx.beginPath(); ctx.ellipse(-6, 4, 17, 24, 0, 0, Math.PI * 2); pinta(ctx, c); }
-    if (est === 'afro') cercle(ctx, -3, -7, 24, c);
-    cercle(ctx, 0, 0, 17, a.pell);
-    cercle(ctx, -9, 2, 4.5, a.pell);
-    if (acc.indexOf('arracada') >= 0) cercle(ctx, -9, 8, 2.5, '#ffe13d');
-    ctx.beginPath();
-    if (est === 'curt' || est === 'trena') { ctx.arc(0, -1, 18, Math.PI * 0.95, Math.PI * 1.9); pinta(ctx, c); }
-    if (est === 'rapat') { ctx.arc(0, -2, 16, Math.PI * 1.08, Math.PI * 1.82); ctx.lineWidth = 5; ctx.strokeStyle = c; ctx.stroke(); }
-    if (est === 'tint') {
-      [-12, -4, 4, 11].forEach(function (x, i) { cercle(ctx, x, -13 - (i % 3 ? 4 : 0), 6.5, c); });
-    }
-    if (est === 'llarg') { ctx.arc(0, -3, 18, Math.PI * 0.9, Math.PI * 1.88); pinta(ctx, c); }
-    if (est === 'afro') { ctx.arc(0, -3, 18, Math.PI, Math.PI * 1.9); pinta(ctx, c); }
-    if (est === 'trena') [-13, -5, 3].forEach(function (x) { membre(ctx, [[x, -13], [x - 8, -2]], 3, c); });
-    if (est === 'calb') { ctx.beginPath(); ctx.ellipse(-3, -10, 6, 3, -0.4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(); }
-    if (acc.indexOf('cinta') >= 0) membre(ctx, [[-16, -7], [15, -9]], 4, '#ffffff');
-    // Ulls i boca
-    ctx.fillStyle = '#fff'; ctx.fillRect(3, -5, 5, 5); ctx.fillRect(11, -5, 5, 5);
-    ctx.fillStyle = TINTA; ctx.fillRect(5.5, -4, 2.5, 3.5); ctx.fillRect(13.5, -4, 2.5, 3.5);
-    membre(ctx, [[2, -9], [9, -8]], 0.5, TINTA);
-    if (acc.indexOf('barba') >= 0) { ctx.beginPath(); ctx.arc(2, 2, 15, Math.PI * 0.05, Math.PI * 0.8); ctx.lineTo(8, 7); ctx.closePath(); pinta(ctx, c); }
-    if (acc.indexOf('barbeta') >= 0) cercle(ctx, 9, 14, 3.5, c);
-    if (acc.indexOf('bigoti') >= 0) membre(ctx, [[5, 6], [15, 5]], 2.5, c);
-    membre(ctx, [[7, 9], [13, 8]], 0.5, TINTA);
-    if (acc.indexOf('llengua') >= 0) cercle(ctx, 12, 11, 3.5, '#ff5d73');
-    if (acc.indexOf('ulleres') >= 0) {
-      ctx.lineWidth = 3; ctx.strokeStyle = TINTA;
-      ctx.strokeRect(1.5, -7, 8, 8); ctx.strokeRect(11, -7, 7, 8);
-      membre(ctx, [[1, -4], [-9, -2]], 1, TINTA);
-    }
-  }
-
-  // Color més fosc o més clar, per donar volum.
-  function to(hex, k) {
-    const n = parseInt(hex.slice(1), 16);
+  function to(c, k) {                             // color més fosc (k < 0) o més clar
+    let h = c.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16);
     const v = function (d) { const x = (n >> d) & 255; return Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k); };
-    return 'rgb(' + v(16) + ',' + v(8) + ',' + v(0) + ')';
+    return '#' + ((1 << 24) + (v(16) << 16) + (v(8) << 8) + v(0)).toString(16).slice(1);
   }
 
-  // Tros de cos: més gruixut en un extrem que a l'altre.
-  function tros(ctx, a, b, r1, r2, color) {
-    const an = Math.atan2(b[1] - a[1], b[0] - a[0]), q = Math.PI / 2;
-    ctx.beginPath();
-    ctx.arc(a[0], a[1], r1, an + q, an - q);
-    ctx.arc(b[0], b[1], r2, an - q, an + q);
-    ctx.closePath();
-    pinta(ctx, color);
+  // Graella de píxels. Tot es dibuixa mirant a la dreta; si mira < 0 es gira en escriure.
+  function graella(mira) {
+    const g = new Array(AMPLE * ALT);
+    const idx = function (x, y) {
+      x = OX + (mira < 0 ? -x : x); y = OY + y;
+      return x < 0 || y < 0 || x >= AMPLE || y >= ALT ? -1 : y * AMPLE + x;
+    };
+    // Una peça del cos: separada del que té a sota amb una vora i amb ombra al costat dret.
+    function peça(fn) {
+      const m = new Map();
+      fn(function (x, y, c) { const i = idx(x, y); if (i >= 0) m.set(i, c); });
+      m.forEach(function (c, i) {
+        [i - 1, i + 1, i - AMPLE, i + AMPLE].forEach(function (j) { if (!m.has(j) && g[j]) g[j] = to(g[j], -0.45); });
+      });
+      m.forEach(function (c, i) { g[i] = m.has(i + 1) ? c : to(c, -0.22); });
+    }
+    function detall(fn) { fn(function (x, y, c) { const i = idx(x, y); if (i >= 0) g[i] = c; }); }
+    function pinta(ctx) {
+      ctx.clearRect(0, 0, AMPLE, ALT);
+      for (let i = 0; i < g.length; i++) {
+        let c = g[i];
+        if (!c && (g[i - 1] || g[i + 1] || g[i - AMPLE] || g[i + AMPLE])) c = TINTA;   // contorn
+        if (c) { ctx.fillStyle = c; ctx.fillRect(i % AMPLE, (i / AMPLE) | 0, 1, 1); }
+      }
+    }
+    return { peça: peça, detall: detall, pinta: pinta };
   }
-  const mig = function (a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+
+  function bloc(put, x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c); }
+  // Línia gruixuda d'a fins a b (braços i cames).
+  function barra(put, a, b, gruix, c) {
+    const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1), d = Math.floor((gruix - 1) / 2);
+    for (let s = 0; s <= n; s++) bloc(put, Math.round(a[0] + (b[0] - a[0]) * s / n) - d, Math.round(a[1] + (b[1] - a[1]) * s / n) - d, gruix, gruix, c);
+  }
+  const mig = function (a, b, k) { return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k)]; };
+
+  const XIFRES = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001',
+                  '111100111001111', '111100111101111', '111001001010010', '111101111101111', '111101111001111'];
+
+  // Cap de 10 x 11 píxels; (x, y) és el centre de dalt.
+  function cap(g, a, x, y) {
+    const c = a.colorCabells, est = a.cabells, pell = a.pell, fosca = to(pell, -0.3);
+    const te = function (n) { return a.accessoris.indexOf(n) >= 0; };
+    if (est === 'afro') g.peça(function (p) {
+      [8, 12, 14, 16, 16, 16, 16, 14, 12].forEach(function (w, j) { bloc(p, x - w / 2, y - 4 + j, w, 1, c); });
+    });
+    if (est === 'llarg') g.peça(function (p) { bloc(p, x - 7, y + 2, 5, 10, c); bloc(p, x - 6, y + 12, 3, 1, c); });
+    g.peça(function (p) {
+      [6, 8, 10, 10, 10, 10, 10, 10, 10, 8, 6].forEach(function (w, j) { bloc(p, x - w / 2, y + j, w, 1, pell); });
+      bloc(p, x - 6, y + 5, 1, 2, pell);                                    // orella
+    });
+    g.detall(function (p) {
+      if (est === 'curt' || est === 'trena' || est === 'tint' || est === 'llarg') {
+        bloc(p, x - 3, y - 1, 6, 1, c); bloc(p, x - 4, y, 8, 1, c); bloc(p, x - 5, y + 1, 10, 2, c);
+        bloc(p, x - 5, y + 3, 2, 2, c);
+      }
+      if (est === 'rapat') { bloc(p, x - 3, y, 6, 1, c); bloc(p, x - 4, y + 1, 8, 1, c); bloc(p, x - 5, y + 2, 1, 3, c); }
+      if (est === 'afro') { bloc(p, x - 4, y, 8, 2, c); bloc(p, x - 5, y + 1, 2, 4, c); }
+      if (est === 'tint') [-5, -2, 1, 3].forEach(function (i, n) { bloc(p, x + i, y - 3 + n % 2, 2, 3, c); });
+      if (est === 'trena') [3, 5, 7, 9].forEach(function (j) { bloc(p, x - 6, y + j, 2, 1, c); bloc(p, x - 7, y + j + 1, 2, 1, c); });
+      if (est === 'calb') bloc(p, x - 2, y + 1, 3, 1, to(pell, 0.3));
+      if (te('cinta')) bloc(p, x - 5, y + 2, 10, 2, '#f4f1ea');
+      // Cara, una mica girada cap a on mira
+      bloc(p, x - 2, y + 4, 3, 1, to(c, 0.05)); bloc(p, x + 2, y + 4, 3, 1, to(c, 0.05));
+      bloc(p, x - 1, y + 5, 2, 1, TINTA); bloc(p, x + 3, y + 5, 2, 1, TINTA);
+      bloc(p, x + 2, y + 6, 1, 2, fosca);
+      if (te('barba')) { bloc(p, x - 4, y + 7, 2, 2, c); bloc(p, x - 3, y + 8, 7, 2, c); bloc(p, x - 2, y + 10, 5, 1, c); }
+      if (te('bigoti') || te('barba')) bloc(p, x, y + 7, 4, 1, c);
+      bloc(p, x + 1, y + 8, 2, 1, te('llengua') ? '#ff5d73' : to(pell, -0.5));
+      if (te('llengua')) bloc(p, x + 1, y + 9, 2, 1, '#ff5d73');
+      if (te('barbeta')) bloc(p, x, y + 9, 3, 2, c);
+      if (te('arracada')) p(x - 6, y + 7, '#ffe13d');
+      if (te('ulleres')) {
+        bloc(p, x - 2, y + 5, 8, 1, '#bfe6ff'); bloc(p, x - 5, y + 5, 3, 1, TINTA);
+        p(x, y + 5, TINTA); p(x + 4, y + 5, TINTA); p(x + 2, y + 5, TINTA);
+      }
+    });
+  }
 
   // Postures: peus i mans respecte de terra (x cap endavant, y negativa cap amunt).
   // h = altura del maluc, i = inclinació del tronc; k1/k2 = genolls, p1/p2 = peus,
@@ -3320,99 +3347,126 @@ BC.persones = (function () {
 
   // segona: true si tots dos són del mateix equip i aquest porta l'altra samarreta.
   // Es dibuixa amb els peus a (0,0); 100 unitats = 1 metre. Torna on és la mà de la pilota.
+  const llencos = [null, null, null];
   function figura(ctx, p, temps, segona, amb, bot) {
     const a = p.fitxa.aspecte, eq = BC.equips[p.fitxa.equip];
     const blanc = segona === 'blanc';
     const samarreta = blanc ? '#f4f1ea' : segona ? eq.color2 : eq.color;
     const vora = blanc ? '#1d1230' : segona ? eq.text2 : eq.text;
-    const H = talla(a.alcada), W = 1 + (H - 1) * 0.4;
+    const H = talla(a.alcada), W = 1 + (H - 1) * 0.5;
     const P = postura(p, temps, amb, bot);
     const salta = p.estat === 'celebrant' ? -Math.abs(Math.sin(temps * 7)) * 30 : 0;
     const te = function (x) { return a.accessoris.indexOf(x) >= 0; };
+    const pell = a.pell, darrere = to(pell, -0.18);
+    const g = graella(p.mira);
 
-    ctx.save();
-    ctx.scale(W * p.mira, H);
-    ctx.translate(0, salta);
+    // Punts del cos, en píxels
+    const q = function (x, y) { return [Math.round(x * W / PX), Math.round(y * H / PX)]; };
+    const hy = Math.round(P.h * H / PX);                       // maluc
+    const sy = Math.round((P.h - 54) * H / PX);                // espatlles
+    const px = Math.round(P.i * W / PX);                       // inclinació
+    const amp = Math.max(5, Math.round(6 * W));                // mitja amplada d'espatlles
+    const gros = H > 1.15 ? 4 : 3;
+    const desp = function (x, d) { return q(x + d[0], P.h - 54 + d[1]); };
 
-    const maluc = [0, P.h];
-    const pit = [P.i, P.h - 56];
-    const esp1 = [pit[0] - 19, pit[1] + 4], esp2 = [pit[0] + 19, pit[1] + 2];
-    const suma = function (o, d) { return [o[0] + d[0], o[1] + d[1]]; };
-
-    function brac(esp, c, m, fosc) {
-      const colze = suma(esp, c), ma = suma(esp, m), pell = fosc ? to(a.pell, -0.22) : a.pell;
-      tros(ctx, esp, colze, 9, 6, pell);
-      tros(ctx, colze, ma, 6.5, 4, pell);
-      cercle(ctx, ma[0], ma[1], 5.5, pell);
-      if (te('canell')) membre(ctx, [mig(colze, ma, 0.72), mig(colze, ma, 0.82)], 8, '#ffffff');
+    function brac(costat, c, m, color) {
+      const esp = [px + costat * amp, sy + 1];
+      const b = desp(P.i + costat * 30, c), ma = desp(P.i + costat * 30, m);
+      g.peça(function (put) {
+        barra(put, esp, b, gros + 1, color);
+        barra(put, b, ma, gros, color);
+        bloc(put, ma[0] - 1, ma[1] - 1, 3, 3, color);
+        if (te('canell')) barra(put, mig(b, ma, 0.65), mig(b, ma, 0.75), gros, '#f4f1ea');
+      });
       return ma;
     }
-    function cama(x, k, peu, fosc) {
-      const pell = fosc ? to(a.pell, -0.22) : a.pell, cad = [x, P.h];
-      tros(ctx, cad, k, 11, 7, pell);
-      tros(ctx, k, peu, 7.5, 4.5, pell);
-      if (te('genolleres')) cercle(ctx, k[0], k[1], 8, '#ffffff');
-      tros(ctx, mig(k, peu, 0.72), peu, 6, 6, fosc ? '#c9c2da' : '#ffffff');       // mitjó
-      // Sabatilla
-      const x0 = peu[0], y0 = peu[1];
-      ctx.beginPath();
-      ctx.moveTo(x0 - 9, y0 - 8); ctx.lineTo(x0 + 3, y0 - 7);
-      ctx.quadraticCurveTo(x0 + 22, y0 - 2, x0 + 20, y0 + 6);
-      ctx.lineTo(x0 - 10, y0 + 6); ctx.closePath();
-      pinta(ctx, fosc ? '#c9c2da' : '#f4f1ea');
-      membre(ctx, [[x0 - 8, y0 + 4], [x0 + 18, y0 + 4]], 1, samarreta);
-      membre(ctx, [[x0 - 4, y0 - 3], [x0 + 8, y0]], 1.5, vora);
-      // Camal del pantaló, amb franja
-      const fi = mig(cad, k, 0.82);
-      tros(ctx, cad, fi, 14, 11.5, fosc ? to(samarreta, -0.2) : samarreta);
-      membre(ctx, [mig(cad, fi, 0.15), mig(cad, fi, 0.95)], 2.5, vora);
+    function cama(costat, k, peu, color, blancs) {
+      const cad = [costat * 3, hy], gen = q(k[0], k[1]), pe = q(peu[0], peu[1] - 4);
+      g.peça(function (put) {
+        barra(put, cad, gen, gros + 1, color);
+        barra(put, gen, pe, gros, color);
+        if (te('genolleres')) bloc(put, gen[0] - 1, gen[1] - 1, 4, 2, '#f4f1ea');
+        barra(put, mig(gen, pe, 0.65), pe, gros, blancs);                       // mitjó
+      });
+      g.peça(function (put) {                                                  // sabatilla
+        bloc(put, pe[0] - 2, pe[1] + 1, 5, 1, blancs);
+        bloc(put, pe[0] - 2, pe[1] + 2, 7, 1, samarreta);
+        bloc(put, pe[0] - 2, pe[1] + 3, 7, 1, blancs);
+      });
+      const fi = mig(cad, gen, 0.7);
+      g.peça(function (put) {                                                  // camal
+        barra(put, [cad[0], cad[1] + 1], fi, gros + 3, samarreta);
+        barra(put, [fi[0] + costat * 2, hy + 2], [fi[0] + costat * 2, fi[1]], 1, vora);
+      });
     }
 
-    brac(esp1, P.c1, P.m1, true);
-    cama(-9, P.k1, P.p1, true);
-    cama(9, P.k2, P.p2, false);
-    // Maluc i cinturó
-    poli(ctx, [[-18, P.h - 12], [18, P.h - 12], [20, P.h + 6], [0, P.h + 12], [-20, P.h + 6]], samarreta);
-    membre(ctx, [[-16, P.h - 11], [16, P.h - 11]], 3, vora);
-    // Tronc: espatlles amples, cintura estreta
-    ctx.beginPath();
-    ctx.moveTo(-16, P.h - 13);
-    ctx.quadraticCurveTo(pit[0] - 27, pit[1] + 22, pit[0] - 24, pit[1] - 1);
-    ctx.quadraticCurveTo(pit[0] - 12, pit[1] - 10, pit[0] - 8, pit[1] - 9);
-    ctx.quadraticCurveTo(pit[0] + 2, pit[1] + 6, pit[0] + 12, pit[1] - 9);
-    ctx.quadraticCurveTo(pit[0] + 18, pit[1] - 9, pit[0] + 24, pit[1] - 2);
-    ctx.quadraticCurveTo(pit[0] + 26, pit[1] + 24, 16, P.h - 13);
-    ctx.closePath();
-    pinta(ctx, samarreta);
-    // Ombra i franges del costat
-    membre(ctx, [[pit[0] - 19, pit[1] + 18], [-12, P.h - 17]], 5, to(samarreta, -0.22));
-    membre(ctx, [[pit[0] + 20, pit[1] + 17], [13, P.h - 17]], 2.5, vora);
-    membre(ctx, [[pit[0] - 9, pit[1] - 7], [pit[0] + 2, pit[1] + 3], [pit[0] + 12, pit[1] - 7]], 1.5, vora);
-    // Nom de l'equip i número, sempre del dret
-    ctx.save();
-    ctx.translate(P.i * 0.65 + 2, P.h - 37);
-    ctx.scale(p.mira, 1);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = vora;
-    ctx.font = '900 10px Impact, "Arial Black", sans-serif';
-    ctx.fillText(eq.nom.toUpperCase(), 0, -6, 32);
-    ctx.font = '900 22px Impact, "Arial Black", sans-serif';
-    ctx.fillText(p.fitxa.numero, 0, 10);
-    ctx.restore();
+    brac(-1, P.c1, P.m1, darrere);
+    cama(-1, P.k1, P.p1, darrere, '#c9c2da');
+    cama(1, P.k2, P.p2, pell, '#f4f1ea');
+    g.peça(function (put) {                                                    // maluc i cinturó
+      bloc(put, -amp + 1, hy - 1, amp * 2 - 1, 4, samarreta);
+      bloc(put, -amp + 1, hy - 1, amp * 2 - 1, 1, vora);
+    });
 
-    // Coll i cap
-    tros(ctx, [pit[0] + 1, pit[1] - 5], [pit[0] + 4, pit[1] - 16], 8, 7, a.pell);
-    ctx.save();
-    ctx.translate(pit[0] + 5, pit[1] - 27);
-    ctx.scale(0.88, 0.95);
-    cara(ctx, a);
-    membre(ctx, [[14, -1], [18, 4], [14, 5]], 0.6, TINTA);      // nas
-    ctx.restore();
+    // Tronc: samarreta de tirants, més estreta a la cintura
+    const files = Math.max(6, hy - 1 - sy);
+    const centre = function (j) { return Math.round(px * (1 - j / files)); };
+    g.peça(function (put) {
+      for (let j = 0; j < files; j++) {
+        const m = j < files * 0.55 ? amp : amp - 1, cx = centre(j);
+        for (let x = -m; x < m; x++) {
+          const tira = (x >= -4 && x <= -3) || (x >= 2 && x <= 3);
+          const coll = x >= -2 && x <= 1;
+          let c = samarreta;
+          if (j < 3) c = tira ? samarreta : pell;
+          if (j < 3 && coll) c = pell;
+          if (j === 3 && coll) c = vora;
+          if (j < 3 && (x === -5 || x === 4)) c = vora;
+          put(cx + x, sy + j, c);
+        }
+      }
+    });
+    // Número, sempre del dret
+    g.detall(function (put) {
+      const n = String(p.fitxa.numero), w = n.length * 4 - 1;
+      const x0 = centre(5) - Math.floor(w / 2), y0 = sy + Math.min(4, files - 5);
+      for (let d = 0; d < n.length; d++) {
+        const f = XIFRES[+n[d]];
+        for (let i = 0; i < 15; i++) if (f[i] === '1') {
+          const x = x0 + d * 4 + i % 3;
+          put(p.mira < 0 ? 2 * centre(5) - x - (w % 2 ? 0 : 1) : x, y0 + ((i / 3) | 0), vora);
+        }
+      }
+    });
 
-    const ma = brac(esp2, P.c2, P.m2, false);
+    g.peça(function (put) { bloc(put, px - 2, sy - 2, 4, 3, darrere); });           // coll
+    cap(g, a, px + 1, sy - 12);
+    const ma = brac(1, P.c2, P.m2, pell);
+
+    const quin = p.i === 0 || p.i === 1 ? p.i : 2;
+    if (!llencos[quin]) { llencos[quin] = document.createElement('canvas'); llencos[quin].width = AMPLE; llencos[quin].height = ALT; }
+    g.pinta(llencos[quin].getContext('2d'));
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(llencos[quin], -OX * PX, -OY * PX + salta, AMPLE * PX, ALT * PX);
     ctx.restore();
-    return { x: ma[0] * W * p.mira, y: (ma[1] + salta) * H };
+    return { x: ma[0] * PX * p.mira, y: ma[1] * PX + salta };
   }
+
+  // Pilota en pixel art: dos fotogrames perquè es vegi girar.
+  const boles = [0, 1].map(function (gir) {
+    const c = document.createElement('canvas'); c.width = c.height = 11;
+    const x = c.getContext('2d');
+    for (let j = 0; j < 11; j++) for (let i = 0; i < 11; i++) {
+      const dx = i - 5, dy = j - 5, d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 5.4) continue;
+      let col = d > 4.4 ? TINTA : dx + dy > 2 ? '#d5601a' : '#ff8a1f';
+      if (d <= 4.4 && (gir ? dx === dy || dx === -dy : dx === 0 || dy === 0)) col = '#7a2e12';
+      else if ((dx === -2 && dy === -2) || (dx === -1 && dy === -3)) col = '#ffc27a';
+      x.fillStyle = col; x.fillRect(i, j, 1, 1);
+    }
+    return c;
+  });
 
   // Jugador a la pista, amb ombra, marca de color i avisos.
   function jugador(ctx, p, temps, segona, amb, bot, defensa) {
@@ -3439,7 +3493,7 @@ BC.persones = (function () {
     ctx.restore();
     const maPantalla = { x: pos.x + ma.x * k, y: pos.y + ma.y * k };
 
-    const cim = pos.y - talla(p.fitxa.aspecte.alcada) * 132 * MIDA * pos.e - 30;
+    const cim = pos.y - (talla(p.fitxa.aspecte.alcada) * 205 + 12) * BC.pista.UNITAT / 100 * MIDA * pos.e - 14;
     ctx.font = '900 18px Impact, "Arial Black", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.lineWidth = 5; ctx.strokeStyle = TINTA; ctx.fillStyle = color;
@@ -3477,13 +3531,10 @@ BC.persones = (function () {
     ctx.ellipse(amo ? p.x : terra.x, terra.y, r, r * 0.35, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(29,18,48,0.35)'; ctx.fill();
     ctx.save();
-    ctx.translate(p.x, p.y);
-    if (b.estat !== 'mans') ctx.rotate(temps * 9);
-    cercle(ctx, 0, 0, r, '#ff8a1f');
-    ctx.lineWidth = 2; ctx.strokeStyle = TINTA;
-    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
-    ctx.beginPath(); ctx.arc(-r * 1.3, 0, r, -0.7, 0.7); ctx.stroke();
-    ctx.beginPath(); ctx.arc(r * 1.3, 0, r, Math.PI - 0.7, Math.PI + 0.7); ctx.stroke();
+    ctx.imageSmoothingEnabled = false;
+    const gir = b.estat !== 'mans' && Math.floor(temps * 10) % 2 ? 1 : 0;
+    const m = r * 2.6;
+    ctx.drawImage(boles[gir], p.x - m / 2, p.y - m / 2, m, m);
     ctx.restore();
   }
 
@@ -3493,7 +3544,7 @@ BC.persones = (function () {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.translate(canvas.width / 2 - 8, canvas.height - 14);
-    const k = canvas.height / 315;
+    const k = canvas.height / 300;
     ctx.scale(k, k);
     figura(ctx, { fitxa: fitxa, estat: 'lliure', velocitat: 0, pas: 0, z: 0, mira: 1, t: 0, dur: 1 }, 0, segona, false, 0);
   }
