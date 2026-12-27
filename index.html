@@ -3641,15 +3641,15 @@ BC.so = (function () {
 })();
 </script>
   <script>
-// Connexió directa entre dos navegadors (WebRTC). Només per trobar-se es fa servir un servei
-// públic de missatges (ntfy.sh): hi passa la descripció de la connexió, amb l'adreça de xarxa de cadascú.
+// Connexió entre dos navegadors amb un codi de 4 números.
+// 1) Es troben i ja poden jugar a través d'un servidor públic de missatges (MQTT): funciona a qualsevol xarxa.
+// 2) A la vegada s'intenta una connexió directa (WebRTC), més ràpida; si s'obre, es fa servir aquesta.
 window.BC = window.BC || {};
 
 BC.xarxa = (function () {
-  // Dos servidors públics alhora (protocol MQTT), per si un no funciona.
+  // Dos servidors alhora per trobar-se, per si un no funciona.
   const SERVEIS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-  const PREFIX = 'basquet-carrer-1c1/';
-  const LLETRES = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sense 0/O ni 1/I/L
+  const PREFIX = 'basquet-carrer-v2/';
   const UTF = new TextEncoder(), TEXT = new TextDecoder();
 
   function paraula(s) { const b = UTF.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
@@ -3661,154 +3661,184 @@ BC.xarxa = (function () {
     return new Uint8Array(cap.concat(cos));
   }
 
-  // Obre una connexió MQTT. llest(ws) quan s'ha acceptat; missatge(text) per cada publicació rebuda.
-  function mqtt(url, llest, missatge) {
-    const ws = new WebSocket(url, 'mqtt');
-    ws.binaryType = 'arraybuffer';
-    let buit = [], batec = null;
-    ws.onopen = function () {
-      const id = 'bc' + Math.random().toString(36).slice(2, 12);
-      ws.send(paquet(0x10, paraula('MQTT').concat([4, 2, 0, 60], paraula(id))));
-    };
-    ws.onclose = function () { clearInterval(batec); };
-    ws.onmessage = function (e) {
-      buit = buit.concat(Array.from(new Uint8Array(e.data)));
-      for (;;) {                                        // pot arribar més d'un paquet, o mig
-        let n = 0, k = 1, i = 1, c;
-        do { if (i >= buit.length) return; c = buit[i++]; n += (c & 127) * k; k *= 128; } while (c & 128);
-        if (buit.length < i + n) return;
-        const tipus = buit[0] >> 4, cos = buit.slice(i, i + n);
-        buit = buit.slice(i + n);
-        if (tipus === 2) { batec = setInterval(function () { ws.send(paquet(0xC0, [])); }, 30000); llest(ws); }
-        else if (tipus === 3 && missatge) {
-          const m = cos.slice(2 + (cos[0] << 8) + cos[1]);
-          if (m.length) missatge(TEXT.decode(new Uint8Array(m)));
+  // Connexió a un servidor, subscrita a un tema. Si cau (per exemple, el mòbil canvia d'aplicació), torna sola.
+  function enllac(url, escolta, publica, rep) {
+    const e = { llest: false };
+    let ws = null, batec = null, morta = false, reintent = null;
+    function connecta() {
+      ws = new WebSocket(url, 'mqtt');
+      ws.binaryType = 'arraybuffer';
+      let buit = [];
+      ws.onopen = function () {
+        const id = 'bc' + Math.random().toString(36).slice(2, 12);
+        ws.send(paquet(0x10, paraula('MQTT').concat([4, 2, 0, 60], paraula(id))));
+      };
+      ws.onclose = function () {
+        e.llest = false;
+        clearInterval(batec);
+        if (!morta) reintent = setTimeout(connecta, 1000);
+      };
+      ws.onmessage = function (ev) {
+        buit = buit.concat(Array.from(new Uint8Array(ev.data)));
+        for (;;) {                                        // pot arribar més d'un paquet, o mig
+          let n = 0, k = 1, i = 1, c;
+          do { if (i >= buit.length) return; c = buit[i++]; n += (c & 127) * k; k *= 128; } while (c & 128);
+          if (buit.length < i + n) return;
+          const tipus = buit[0] >> 4, cos = buit.slice(i, i + n);
+          buit = buit.slice(i + n);
+          if (tipus === 2) {
+            ws.send(paquet(0x82, [0, 1].concat(paraula(PREFIX + escolta), [0])));
+            batec = setInterval(function () { ws.send(paquet(0xC0, [])); }, 25000);
+          } else if (tipus === 9) e.llest = true;         // subscripció acceptada
+          else if (tipus === 3) {
+            const m = cos.slice(2 + (cos[0] << 8) + cos[1]);
+            let dades = null;
+            try { dades = JSON.parse(TEXT.decode(new Uint8Array(m))); } catch (err) {}
+            if (dades && !morta) rep(dades, e);
+          }
         }
-      }
+      };
+    }
+    e.envia = function (dades) {
+      if (e.llest && ws.readyState === 1) ws.send(paquet(0x30, paraula(PREFIX + publica).concat(Array.from(UTF.encode(JSON.stringify(dades))))));
     };
-    return ws;
+    e.tanca = function () { morta = true; clearTimeout(reintent); clearInterval(batec); ws.close(); };
+    connecta();
+    return e;
   }
 
-  // Els missatges queden guardats al servidor (retain) fins que s'esborren amb un de buit.
-  function publicacio(tema, text) { return paquet(0x31, paraula(PREFIX + tema).concat(Array.from(UTF.encode(text)))); }
-
-  const senyal = {
-    publica: function (tema, text) {
-      return new Promise(function (fet, falla) {
-        let pendents = SERVEIS.length;
-        SERVEIS.forEach(function (url) {
-          let ok = false;
-          const ws = mqtt(url, function (w) {
-            w.send(publicacio(tema, text));
-            ok = true; fet(); setTimeout(function () { w.close(); }, 500);
-          });
-          const limit = setTimeout(function () { ws.close(); }, 6000);
-          ws.addEventListener('close', function () {
-            clearTimeout(limit);
-            if (!ok && --pendents === 0) falla(new Error('servei'));
-          });
-        });
-      });
-    },
-    escolta: function (tema, rep) {
-      const obertes = SERVEIS.map(function (url) {
-        return mqtt(url, function (w) {
-          w.send(paquet(0x82, [0, 1].concat(paraula(PREFIX + tema), [0])));
-        }, rep);
-      });
-      return function () { obertes.forEach(function (w) { w.close(); }); };
-    }
-  };
-
-  let pc = null, canal = null, para = null, avisa = null, codiPropi = null;
+  let s = null;                                  // la sessió d'ara
 
   function tanca() {
-    if (para) para();
-    const vell = pc;
-    pc = canal = para = avisa = null;
-    if (vell) vell.close();
+    const v = s;
+    s = null;
+    if (!v) return;
+    clearInterval(v.rellotge);
+    if (v.via) v.via.envia({ k: 'adeu', id: v.id });
+    if (v.pc) v.pc.close();
+    setTimeout(function () { v.enllacos.forEach(function (e) { e.tanca(); }); }, 200);
   }
 
-  function prepara(f) {
-    tanca();
-    avisa = f;
-    const meu = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-    pc = meu;
-    meu.onconnectionstatechange = function () {
-      if (pc === meu && meu.connectionState === 'failed') perdut();
+  function perdut() { const f = s && s.f; tanca(); if (f) f.tancat(); }
+
+  function obreCanal(v, c) {
+    c.onopen = function () { if (s === v) v.canal = c; };
+    c.onclose = function () { if (v.canal === c) v.canal = null; };   // es torna a passar pel servidor
+    c.onmessage = function (e) { if (s === v) { v.vist = Date.now(); v.f.rep(JSON.parse(e.data)); } };
+  }
+
+  // Intenta la connexió directa. Si no surt, no passa res.
+  function directa(v) {
+    if (!window.RTCPeerConnection) return null;
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    v.pc = pc;
+    pc.onicegatheringstatechange = null;
+    let enviada = false;
+    const envia = function () {
+      if (enviada || s !== v || !v.via || !pc.localDescription) return;
+      enviada = true;
+      v.via.envia({ k: 'rtc', id: v.id, sdp: pc.localDescription });
     };
+    pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') envia(); });
+    v.enviaDescripcio = function () { setTimeout(envia, 2500); };
+    return pc;
   }
 
-  function perdut() { const f = avisa; tanca(); if (f) f.tancat(); }
-
-  function obre(c) {
-    canal = c;
-    const obert = function () {
-      if (para) para(); para = null;
-      if (codiPropi) {
-        [codiPropi + '-oferta', codiPropi + '-resposta'].forEach(function (t) { BC.xarxa.senyal.publica(t, '').catch(function () {}); });
-        codiPropi = null;
-      }
-      if (avisa) avisa.connectat();
-    };
-    c.onopen = obert;
-    c.onmessage = function (e) { if (avisa) avisa.rep(JSON.parse(e.data)); };
-    c.onclose = function () { if (canal === c) perdut(); };
+  function connectat(v, via) {
+    v.via = via;
+    v.enllacos.forEach(function (e) { if (e !== via) e.tanca(); });
+    v.enllacos = [via];
+    v.vist = Date.now();
+    clearInterval(v.rellotge);
+    v.rellotge = setInterval(function () {
+      if (s !== v) return;
+      v.via.envia({ k: 'ping', id: v.id });
+      if (Date.now() - v.vist > 20000) perdut();
+    }, 2000);
+    v.f.connectat();
   }
 
-  // Espera que el navegador hagi trobat les seves adreces (com a molt 3 segons).
-  function completa(meu) {
-    return new Promise(function (fet) {
-      if (meu.iceGatheringState === 'complete') return fet();
-      meu.addEventListener('icegatheringstatechange', function () { if (meu.iceGatheringState === 'complete') fet(); });
-      setTimeout(fet, 3000);
-    });
-  }
-
-  function publica(tema, meu) {
-    return completa(meu).then(function () { return BC.xarxa.senyal.publica(tema, JSON.stringify(meu.localDescription)); });
+  function missatge(v, m, via) {
+    if (m.id !== v.id) return;
+    v.vist = Date.now();
+    if (m.k === 'd') v.f.rep(m.d);
+    else if (m.k === 'adeu') perdut();
+    else if (m.k === 'rtc') {
+      const pc = v.amfitrio ? v.pc : directa(v);
+      if (!pc) return;
+      const posada = pc.setRemoteDescription(m.sdp);
+      if (!v.amfitrio) {
+        pc.ondatachannel = function (e) { obreCanal(v, e.channel); };
+        posada.then(function () { return pc.createAnswer(); })
+          .then(function (r) { return pc.setLocalDescription(r); })
+          .then(v.enviaDescripcio).catch(function () {});
+      } else posada.catch(function () {});
+    }
   }
 
   // f: { codi, connectat, rep, tancat, error }
   function genera(f) {
-    prepara(f);
-    const meu = pc;
-    let codi = '';
-    crypto.getRandomValues(new Uint8Array(6)).forEach(function (n) { codi += LLETRES[n % LLETRES.length]; });
-    codiPropi = codi;
-    obre(meu.createDataChannel('joc'));
-    meu.createOffer().then(function (o) { return meu.setLocalDescription(o); })
-      .then(function () { return publica(codi + '-oferta', meu); })
-      .then(function () {
-        if (pc !== meu) return;
-        para = BC.xarxa.senyal.escolta(codi + '-resposta', function (t) {
-          if (pc === meu && !meu.currentRemoteDescription) meu.setRemoteDescription(JSON.parse(t)).catch(f.error);
-        });
-        f.codi(codi);
-      }).catch(function (e) { if (pc === meu) f.error(e); });
+    tanca();
+    const n = crypto.getRandomValues(new Uint16Array(1))[0] % 10000;
+    const codi = ('000' + n).slice(-4);
+    const v = s = { f: f, amfitrio: true, id: null, via: null, canal: null, pc: null, enllacos: [], rellotge: null };
+    let mostrat = false;
+    v.enllacos = SERVEIS.map(function (url) {
+      return enllac(url, codi + '/a', codi + '/b', function (m, via) {
+        if (s !== v) return;
+        if (m.k === 'hola') {
+          if (v.id === null) {                      // només hi entra el primer
+            v.id = m.id;
+            connectat(v, via);
+            const pc = directa(v);
+            if (pc) {
+              obreCanal(v, pc.createDataChannel('joc'));
+              pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(v.enviaDescripcio).catch(function () {});
+            }
+          }
+          if (m.id === v.id && via === v.via) via.envia({ k: 'ok', id: v.id });
+        } else missatge(v, m, via);
+      });
+    });
+    // El codi es mostra quan ja es pot rebre algú
+    let intents = 0;
+    v.rellotge = setInterval(function () {
+      if (s !== v) return;
+      if (v.enllacos.some(function (e) { return e.llest; })) {
+        if (!mostrat) { mostrat = true; f.codi(codi); }
+        if (v.id === null) clearInterval(v.rellotge);
+      } else if (++intents > 50) { tanca(); f.error(new Error('servei')); }
+    }, 200);
   }
 
   function entra(codi, f) {
-    prepara(f);
-    const meu = pc;
-    let rebuda = false;
-    const espera = setTimeout(function () { if (pc === meu && !rebuda) { tanca(); f.error(new Error('codi')); } }, 8000);
-    meu.ondatachannel = function (e) { obre(e.channel); };
-    para = BC.xarxa.senyal.escolta(codi + '-oferta', function (t) {
-      if (pc !== meu || rebuda) return;
-      rebuda = true;
-      clearTimeout(espera);
-      meu.setRemoteDescription(JSON.parse(t))
-        .then(function () { return meu.createAnswer(); })
-        .then(function (r) { return meu.setLocalDescription(r); })
-        .then(function () { return publica(codi + '-resposta', meu); })
-        .catch(function (e) { if (pc === meu) f.error(e); });
+    tanca();
+    const v = s = { f: f, amfitrio: false, id: Math.random().toString(36).slice(2, 10), via: null, canal: null, pc: null, enllacos: [], rellotge: null };
+    v.enllacos = SERVEIS.map(function (url) {
+      return enllac(url, codi + '/b', codi + '/a', function (m, via) {
+        if (s !== v) return;
+        if (m.k === 'ok' && m.id === v.id) { if (!v.via) connectat(v, via); }
+        else if (v.via) missatge(v, m, via);
+      });
     });
+    let intents = 0, servei = false;
+    v.rellotge = setInterval(function () {
+      if (s !== v) return;
+      v.enllacos.forEach(function (e) { if (e.llest) { servei = true; e.envia({ k: 'hola', id: v.id }); } });
+      if (++intents > 25) { tanca(); f.error(new Error(servei ? 'codi' : 'servei')); }
+    }, 800);
   }
 
-  function envia(dades) { if (canal && canal.readyState === 'open') canal.send(JSON.stringify(dades)); }
+  function envia(dades) {
+    if (!s || !s.via) return;
+    if (s.canal && s.canal.readyState === 'open') s.canal.send(JSON.stringify(dades));
+    else s.via.envia({ k: 'd', id: s.id, d: dades });
+  }
 
-  return { genera: genera, entra: entra, envia: envia, tanca: tanca, senyal: senyal };
+  return {
+    genera: genera, entra: entra, envia: envia, tanca: tanca,
+    directe: function () { return !!(s && s.canal && s.canal.readyState === 'open'); }
+  };
 })();
 </script>
   <script>
@@ -3866,7 +3896,7 @@ BC.pantalles = (function () {
   }
 
   function formulari() {
-    posa('codi', '<h2>' + t('POSA EL CODI') + '</h2><input id="codi" maxlength="6" autocomplete="off" spellcheck="false" aria-label="' + t('Codi') + '">' +
+    posa('codi', '<h2>' + t('POSA EL CODI') + '</h2><input id="codi" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" aria-label="' + t('Codi') + '">' +
       boto('connecta', t('CONNECTAR')) + boto('online', t('ENRERE')), true);
     el.querySelector('input').focus();
   }
@@ -3889,8 +3919,8 @@ BC.pantalles = (function () {
   function genera() { jo = 0; espera(t('UN MOMENT…'), t('Preparant el codi.')); BC.xarxa.genera(xarxaCridades); }
 
   function connecta() {
-    const c = el.querySelector('input').value.trim().toUpperCase();
-    if (c.length !== 6) return;
+    const c = el.querySelector('input').value.replace(/\D/g, '');
+    if (c.length !== 4) return;
     jo = 1;
     espera(t('CONNECTANT…'), t('Codi') + ' ' + c);
     BC.xarxa.entra(c, xarxaCridades);
@@ -4378,7 +4408,10 @@ window.BC = window.BC || {};
     BOTONS.forEach(function (k) { if (e[k]) pendents[k] = true; });
   });
 
+  let darrerEnviament = 0;
   function enviaEstat() {
+    if (!BC.xarxa.directe() && performance.now() - darrerEnviament < 48) return;
+    darrerEnviament = performance.now();
     const jug = M.jug.map(function (p) { const c = Object.assign({}, p); delete c.fitxa; return c; });
     BC.xarxa.envia({ t: 'estat', ev: enviar, s: { jug: jug, pilota: M.pilota, punts: M.punts, rellotge: M.rellotge, fase: M.fase,
       guanyador: M.guanyador, possessio: M.possessio, lliures: M.lliures, sacseig: M.sacseig } });
