@@ -125,6 +125,7 @@ window.BC = window.BC || {};
 (function () {
   const IDIOMES = ['ca', 'en', 'es'];
   const TEXTOS = {
+    'Has fallat': ['You missed', 'Has fallado'], 'Massa lluny': ['Too far', 'Demasiado lejos'],
  "ALEATORI": ["RANDOM", "ALEATORIO"],
  "El botó de cada costat canvia entre llegendes i actuals.": ["The button on each side switches between legends and current stars.", "El botón de cada lado cambia entre leyendas y actuales."],
  "Llegendes o actuals: {0} (J1) i {1} (J2).": ["Legends or current: {0} (P1) and {1} (P2).", "Leyendas o actuales: {0} (J1) y {1} (J2)."],
@@ -1066,7 +1067,9 @@ BC.ajustos.joc = {
   defensorDistancia: 1.5,
   robarDistancia: 1.2,
   robarEspera: 1.8,
-  robarBase: 0.04, robarPerDef: 0.015,
+  robarBase: 0.04, robarPerDef: 0.015,      // la IA
+  // Quan roba una persona: més abast, més probabilitat i menys càstig si falla
+  roboHuma: { distancia: 1.5, base: 0.35, perDef: 0.025, min: 0.35, max: 0.7, espera: 1.0, parat: 0.2 },
   paratRobatori: 0.45,
   faltaRobatori: 0.12,     // probabilitat de falta quan falla un robatori
   faltaTap: 0.25,          // probabilitat de falta si salta a sobre del tirador
@@ -1863,16 +1866,20 @@ BC.jugador = (function () {
     M.event('finta', p);
   }
 
-  function roba(p, M) {
+  function roba(p, M, ia) {
     if (p.esperaRobar > 0) return;
-    p.esperaRobar = J.robarEspera;
+    const R = J.roboHuma;
+    p.esperaRobar = ia ? J.robarEspera : R.espera;
     const o = M.jug[1 - p.i];
-    const abast = p.fitxa.habilitat.id === 'robatoriLlarg' ? 1.6 : J.robarDistancia;
+    const abast = (ia ? J.robarDistancia : R.distancia) + (p.fitxa.habilitat.id === 'robatoriLlarg' ? 0.4 : 0);
     p.mira = o.x >= p.x ? 1 : -1;
-    const possible = M.pilota.amo === o.i && o.rebuda > 0.8 && BC.tir.distancia(p, o) < abast && o.z < 0.2 &&
+    const aProp = BC.tir.distancia(p, o) < abast;
+    const possible = M.pilota.amo === o.i && o.rebuda > (ia ? 0.8 : 0.4) && aProp && o.z < 0.2 &&
       (o.estat === 'lliure' || o.estat === 'carregant' || o.estat === 'parat');
     const alt = (o.fitxa.aspecte.alcada - p.fitxa.aspecte.alcada) * 0.08;
-    if (possible && M.atzar() < J.robarBase + J.robarPerDef * p.fitxa.stats.def + alt + 0.07 * BC.forma(p)) {
+    const prob = ia ? J.robarBase + J.robarPerDef * p.fitxa.stats.def + alt + 0.07 * BC.forma(p)
+      : Math.max(R.min, Math.min(R.max, R.base + R.perDef * p.fitxa.stats.def + alt + 0.05 * BC.forma(p)));
+    if (possible && M.atzar() < prob) {
       M.donaPilota(p.i);
       estat(o, 'parat', 0.45);
       estat(p, 'robant', 0.2);
@@ -1880,8 +1887,9 @@ BC.jugador = (function () {
       M.carregaEnergia(p, J.energia.robatori);
       M.event('robatori', p);
     } else {
-      estat(p, 'parat', J.paratRobatori);
+      estat(p, 'parat', ia ? J.paratRobatori : R.parat);
       quiet(p);
+      if (!ia && M.pilota.amo === o.i) M.event('norobat', p, aProp ? 'Has fallat' : 'Massa lluny');
       if (possible && M.atzar() < J.faltaRobatori) M.falta(p, o, o.estat === 'carregant' ? 'tir' : 'robatori');
     }
   }
@@ -1922,7 +1930,7 @@ BC.jugador = (function () {
         p.z = 0;
         mou(p, M, inp, dt);
         if (inp.tirNou) { if (amb) comencaTir(p, M, inp); else tapona(p, M); }
-        else if (inp.fintaNou) { if (amb) finta(p, M); else roba(p, M); }
+        else if (inp.fintaNou) { if (amb) finta(p, M); else roba(p, M, inp.ia); }
         break;
       case 'carregant':
         p.z = arc(p);
@@ -2630,7 +2638,7 @@ BC.ia = (function () {
   }
 
   function entrada(ia, M, i, dt) {
-    const e = { x: 0, y: 0, tir: false, tirNou: false, finta: false, fintaNou: false, sup: false, supNou: false };
+    const e = { x: 0, y: 0, tir: false, tirNou: false, finta: false, fintaNou: false, sup: false, supNou: false, ia: true };
     const p = M.jug[i], r = M.jug[1 - i], b = M.pilota, n = ia.n, atzar = ia.atzar;
     p.factor = n.factor;
     if (M.fase !== 'joc') return e;
@@ -3574,6 +3582,7 @@ BC.efectes = (function () {
     if (e.tipus === 'cistella') retol(e.extra === 2 ? 'PER 2!' : 'BÀSQUET!', '#ffe13d', p.fitxa.curt);
     if (e.tipus === 'tap') { retol('TAP!', '#38e1ff', p.fitxa.curt); tremolor = 0.2; }
     if (e.tipus === 'robatori') retol('ROBADA!', '#8dff5a', p.fitxa.curt);
+    if (e.tipus === 'norobat') retol('NO!', '#ffffff', p.fitxa.curt + ' · ' + BC.t(e.extra));
     if (e.tipus === 'nosuper') retol('ENCARA NO', '#ffffff', p.fitxa.curt + ' · ' + BC.t(e.extra));
     if (e.tipus === 'super') retol(BC.t(p.fitxa.superatac.nom).toUpperCase() + '!', '#ff3d81', p.fitxa.curt);
     if (e.tipus === 'falta') retol('FALTA!', '#ff4f3d', p.fitxa.curt + (e.extra === 'atac' ? BC.t(' · en atac') : e.extra === 'tir' ? BC.t(' · tirs lliures') : ''));
