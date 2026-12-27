@@ -750,9 +750,9 @@ window.BC = window.BC || {};
   "Don't jump at the first fake",
   "No saltes a la primera finta"
  ],
- "4 segons amb taps enormes": [
-  "4 seconds of huge blocks",
-  "4 segundos de tapones enormes"
+ "3 segons amb taps més fàcils": [
+  "3 seconds of easier blocks",
+  "3 segundos de tapones más fáciles"
  ],
  "Tira de fora o fes-li una finta": [
   "Shoot from outside or fake him",
@@ -1069,9 +1069,9 @@ BC.ajustos.joc = {
   gravetat: 9.8
 };
 
-// Forma de cada jugador, d'uns -1,5 a 1,6: anivella el joc sense tocar les barres. Positiu ajuda, negatiu frena.
+// Forma de cada jugador, d'uns -2 a 1,6: anivella el joc sense tocar les barres. Positiu ajuda, negatiu frena.
 // Surt de simulacions de tots contra tots; 0 si no hi és.
-BC.ajustos.equilibri = { adebayo: -1.4, amen: -0.28, anunoby: 0.09, barry: 0.4, bird: 0.36, brown: 0.2, brunson: 0.33, butler: -0.05, buzelis: -0.23, castle: -0.1, chamberlain: -0.92, chet: -0.55, christie: 0.55, curry: 0.68, dirk: -0.28, doncic: -0.31, duncan: -0.41, durant: -0.09, english: 0.13, erving: 0.23, ewing: -0.28, flagg: -0.23, fox: 0.13, george: 0.1, giannis: -0.19, ginobili: -0.01, gordon: -0.97, hakeem: -0.77, hardaway: 0.15, harden: -0.15, iverson: 0.14, jokic: -0.08, jordan: 0.11, jwill: -0.07, kareem: -0.37, kemp: -0.03, kessler: -0.49, kidd: 0.35, klay: 0.48, kobe: 0.24, lebron: -0.04, magic: -0.01, maxey: 0.13, melo: 0.2, mourning: -0.1, mullin: 0.76, murray: -0.01, mutombo: -0.48, nash: 0.44, payton: 0.04, pierce: 0.09, pippen: -0.16, podziemski: -1.6, powell: 0.62, reaves: 0.11, reed: 0.17, risacher: 0.2, robinson: -0.57, rodman: -0.13, russell: -0.15, sengun: -0.48, shai: 0.14, shaq: -0.4, tatum: -0.35, towns: -1.55, wade: 0.02, wemby: -0.74, westbrook: 0.43, white: 0.24, wilson: -0.05, yao: -0.07 };
+BC.ajustos.equilibri = { adebayo: -1.9, amen: -0.18, anunoby: 0.01, barry: 0.28, bird: 0.35, brown: 0.19, brunson: 0.26, butler: -0.01, buzelis: -0.3, castle: -0.01, chamberlain: -0.98, chet: -0.65, christie: 0.27, curry: 0.72, dirk: -0.34, doncic: -0.15, duncan: -0.44, durant: -0.16, english: 0.09, erving: 0.13, ewing: -0.12, flagg: -0.34, fox: -0.11, frazier: 0.04, george: 0.06, giannis: -0.18, ginobili: -0.06, gordon: -0.99, hakeem: -0.71, hardaway: 0.18, harden: -0.08, iverson: 0.28, jordan: 0.12, jwill: 0.05, kareem: -0.22, kessler: -0.4, kidd: 0.33, klay: 0.5, kobe: 0.2, lebron: 0.02, magic: -0.04, maxey: 0.17, melo: 0.23, mourning: -0.11, mullin: 0.71, murray: -0.03, mutombo: -0.47, nash: 0.45, payton: 0.19, pierce: 0.11, pippen: -0.16, podziemski: -2.05, powell: 0.56, reaves: 0.14, reed: 0.3, risacher: 0.14, robinson: -0.63, rodman: -0.09, russell: -0.2, sengun: -0.49, shai: 0.14, shaq: -0.33, tatum: -0.32, towns: -1.95, wemby: -0.62, westbrook: 0.39, white: 0.09, wilson: -0.07, yao: -0.03 };
 BC.forma = function (p) { return BC.ajustos.equilibri[p.fitxa.id] || 0; };
 </script>
   <script>
@@ -1149,7 +1149,7 @@ BC.jugadors = (function () {
     j('kessler', 'Walker Kessler', 'KESSLER', 'lakers', 'actuals', 14, [4,1,8,10,9],
       ['tapLlarg', 'Tapona des de més lluny'],
       ['noExterior', 'Gairebé no pot tirar de fora'],
-      ['muralla', 'Muralla', '4 segons amb taps enormes', 'Tira de fora o fes-li una finta'],
+      ['muralla', 'Muralla', '3 segons amb taps més fàcils', 'Tira de fora o fes-li una finta'],
       [2.18, '#e9b793', 'curt', '#8a5a2b', ['canell']]),
     j('wilson', 'Caleb Wilson', 'WILSON', 'bulls', 'actuals', 8, [8,3,8,5,8],
       ['campObert', 'Accelera molt en camp obert'],
@@ -1606,8 +1606,6 @@ BC.jugador = (function () {
       if (esmaixa && enMig && p.fitxa.stats.sal >= 6 && p.fitxa.aspecte.alcada >= rival.fitxa.aspecte.alcada + 0.12) {
         p.perSobre = true;
         p.salt = 1.75;
-        BC.jugador.estat(rival, 'parat', 0.25);
-        quiet(rival);
       }
       p.tirat = false;
       quiet(p);
@@ -1743,7 +1741,7 @@ BC.jugador = (function () {
           p.tirat = true;
           if (amb) {
             M.tira(p, {
-              prob: p.esmaix ? (p.perSobre ? 0.85 : 0.92) : 0.7 + 0.025 * p.fitxa.stats.int, punts: p.punts,
+              prob: p.esmaix ? (BC.tir.distancia(p, M.jug[1 - p.i]) < 1.3 ? 0.7 : 0.92) : 0.7 + 0.025 * p.fitxa.stats.int, punts: p.punts,
               temps: p.esmaix ? 0.14 : 0.45, esmaix: p.esmaix
             });
           }
@@ -1950,7 +1948,7 @@ BC.superatacs = (function () {
     },
     muralla: {
       pot: function (p, M) { return M.pilota.amo !== p.i; },
-      activa: function (p) { p.super.muralla = 4; }
+      activa: function (p) { p.super.muralla = 3; }
     },
     potencia: {
       pot: function (p, M) { return amb(p, M) && T().dinsZona(p.i, p.x, p.y); },
@@ -2138,7 +2136,7 @@ BC.partit = (function () {
     let abast = 1.35;
     if (d.fitxa.habilitat.id === 'tapLlarg') abast += 0.3;
     if (d.fitxa.habilitat.id === 'tapDarrere' && BC.tir.distancia(d, c) > BC.tir.distancia(s, c)) abast += 0.6;
-    if (muralla) abast = 2.2;
+    if (muralla) abast = 1.8;
     const ma = d.z + d.fitxa.aspecte.alcada * 1.25 + 0.9 + (muralla ? 0.8 : 0);
     if (Math.hypot(d.x - b.x, d.y - b.y) > abast || ma < b.z) return;
     b.tapProvat = true;
@@ -2148,7 +2146,8 @@ BC.partit = (function () {
     if (s.fitxa.feble.id === 'saltaPoc') prob += 0.25;
     prob = Math.max(0.1, Math.min(0.35, prob));        // ningú és intapable ni ho tapa tot
     if (s.perSobre && s.estat === 'safata') prob *= 0.6;
-    if (muralla || M.atzar() < prob) tapona(M, d);
+    if (muralla) prob = Math.min(0.55, prob + 0.25);
+    if (M.atzar() < prob) tapona(M, d);
   }
 
   function tapona(M, d, volada) {
